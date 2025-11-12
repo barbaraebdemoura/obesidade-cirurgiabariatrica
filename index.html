@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo Interativo - Manejo da Obesidade</title>
+    <!-- Tailwind CSS CDN para estilização e responsividade -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para o layout responsivo e fontes */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8; /* Fundo cinza claro para a área externa */
+        }
+        .container-central {
+            background-color: #ffffff; /* Fundo branco para o conteúdo principal */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            min-height: 100vh;
+        }
+        .question-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .summary-box {
+            border-left: 4px solid #3b82f6; /* Borda azul para destaque */
+        }
+        /* Estilo para botões de alternativa não selecionados */
+        .alt-button {
+            border: 1px solid #d1d5db;
+            color: #1f2937;
+            background-color: #ffffff;
+            transition: all 0.2s;
+        }
+        /* Estilo para botões desabilitados */
+        .alt-button:disabled {
+            cursor: default;
+        }
+        /* Estilos para Feedback */
+        .correct-answer {
+            border-color: #10b981 !important; /* Verde esmeralda */
+            color: #047857 !important;
+            background-color: #f0fdf4 !important; /* Fundo muito claro */
+            font-weight: 600;
+        }
+        .incorrect-selected {
+            border-color: #ef4444 !important; /* Vermelho forte */
+            color: #b91c1c !important;
+            background-color: #fef2f2 !important; /* Fundo muito claro */
+            font-weight: 600;
+        }
+        .correct-unselected {
+            border-color: #10b981 !important; /* Verde esmeralda */
+            color: #047857 !important;
+            background-color: #f0fdf4 !important; /* Fundo muito claro */
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Container Central, Coluna Única e Responsivo -->
+    <div id="app-container" class="container-central max-w-4xl mx-auto p-4 md:p-8">
+
+        <header class="mb-8 pb-4 border-b border-gray-200 sticky top-0 bg-white z-10">
+            <h1 class="text-3xl font-extrabold text-blue-700 mb-2">Residência Médica Interativa</h1>
+            <p class="text-gray-600 text-sm">Manejo Cirúrgico da Obesidade: Diagnóstico e Tratamento</p>
+        </header>
+
+        <!-- Tabela de Conteúdo (Menu de Navegação) -->
+        <section class="mb-10 p-4 border border-blue-100 bg-blue-50 rounded-lg shadow-sm">
+            <h2 class="text-xl font-bold text-blue-800 mb-3">Tabela de Conteúdo</h2>
+            <nav id="toc-menu" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <!-- Links de âncora serão inseridos aqui pelo JavaScript -->
+            </nav>
+        </section>
+
+        <!-- Área de Renderização do Conteúdo (Tópicos, Questões, Resumos) -->
+        <main id="content-area">
+            <!-- Conteúdo dinâmico será injetado aqui pelo JavaScript -->
+        </main>
+
+        <footer class="mt-12 pt-6 border-t border-gray-200 text-center text-gray-500 text-sm">
+            <p>&copy; 2024 Aplicativo de Estudo Interativo. Conteúdo gerado para fins instrucionais de alta fidelidade.</p>
+        </footer>
+
+    </div>
+
+    <!-- Script para Estrutura de Dados e Renderização -->
+    <script>
+        // Variáveis globais para rastrear o estado da interação
+        const answerStates = {};
+        const ALPHABET = ['A', 'B', 'C', 'D', 'E'];
+
+        // ESTRUTURA DE DADOS COMPLETA (QUESTÕES, RESUMOS, TABELAS)
+        const studyData = [
+            {
+                title: "Tópico 1 - Introdução, Etiopatogenia",
+                anchor: "topico-1",
+                summary: [
+                    "A Obesidade é uma doença crônica, recidivante, caracterizada por acúmulo excessivo de gordura, com etiopatogenia multifatorial (genética, ambiental, hormonal, comportamental).",
+                    "A fisiopatologia central envolve o desequilíbrio entre a leptina (sinal de saciedade) e a grelina (sinal de fome), frequentemente com resistência à leptina.",
+                    "A Obesidade aumenta o risco de múltiplas comorbidades, incluindo diabetes tipo 2, hipertensão, dislipidemia, apneia do sono e certos tipos de câncer.",
+                    "O diagnóstico primário é feito pelo Índice de Massa Corporal (IMC), mas a avaliação do risco metabólico é mais bem avaliada pelo Estadiamento de Edmonton (doença-centrado)."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 1.1: Fatores Etiopatogênicos da Obesidade",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Categoria</th>
+                                    <th class="border p-2 text-left">Fatores Chave</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Genéticos</td><td class="border p-2">Polimorfismos Gênicos (FTO, MC4R), Herdabilidade Alta.</td></tr>
+                                <tr><td class="border p-2 font-medium">Hormonais/Metabólicos</td><td class="border p-2">Resistência à Leptina, Hiperinsulinemia, Desequilíbrio Grelina.</td></tr>
+                                <tr><td class="border p-2 font-medium">Comportamentais</td><td class="border p-2">Sedentarismo, Dieta Hipercalórica, Estresse Crônico, Sono Insuficiente.</td></tr>
+                                <tr><td class="border p-2 font-medium">Ambientais/Sociais</td><td class="border p-2">Exposição a Químicos (Obesógenos), Status Socioeconômico, Cultura Alimentar.</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 1, type: "FIXAÇÃO", competence: "Definição Conceitual", difficulty: "Fácil", anchor: "Ref: Tópico 1",
+                        question: "A obesidade é corretamente definida pela Organização Mundial da Saúde (OMS) como uma doença crônica e epidêmica caracterizada por:",
+                        answerOptions: [
+                            { text: "Acúmulo excessivo e anormal de gordura que pode levar a prejuízo da saúde.", rationale: "Esta é a definição clássica e correta da OMS e de sociedades médicas para obesidade.", isCorrect: true },
+                            { text: "IMC superior a $35$ kg/m$^2$ em todas as populações.", rationale: "O IMC superior a $35$ kg/m$^2$ define Obesidade Grau II, não a doença em geral, e os pontos de corte variam em algumas populações asiáticas.", isCorrect: false },
+                            { text: "Um distúrbio puramente comportamental e de falta de autocontrole alimentar.", rationale: "A obesidade é multifatorial; o componente comportamental é apenas uma parte da etiopatogenia complexa.", isCorrect: false },
+                            { text: "O estado metabólico de resistência primária à insulina.", rationale: "Resistência à insulina é uma comorbidade frequente, mas não a definição primária da obesidade.", isCorrect: false },
+                            { text: "Acúmulo de gordura localizado apenas na região abdominal.", rationale: "A obesidade é um acúmulo sistêmico, embora a gordura visceral seja a de maior risco metabólico.", isCorrect: false }
+                        ],
+                        explanation: "A obesidade é reconhecida como uma doença crônica caracterizada pelo acúmulo excessivo de gordura corporal que pode comprometer a saúde. Sua etiologia é complexa e envolve fatores genéticos, ambientais, hormonais e comportamentais."
+                    },
+                    {
+                        id: 2, type: "RESIDÊNCIA", competence: "Fisiopatologia Hormonal", difficulty: "Médio", anchor: "Ref: Tópico 1",
+                        question: "Qual é o principal mecanismo hormonal que sustenta a teoria da etiopatogenia da obesidade, ligando o tecido adiposo (fonte primária) à disfunção do controle da saciedade no hipotálamo?",
+                        answerOptions: [
+                            { text: "Excesso de Grellina, levando ao aumento crônico da fome.", rationale: "A Grellina é o hormônio da fome, mas a disfunção primária na obesidade estabelecida é mais relacionada à resistência a outros hormônios.", isCorrect: false },
+                            { text: "Deficiência primária de Adiponectina, causando lipólise descontrolada.", rationale: "A Adiponectina está tipicamente diminuída, mas sua função é primariamente anti-inflamatória e insulino-sensibilizadora, não o principal eixo fome/saciedade.", isCorrect: false },
+                            { text: "Resistência à Leptina no hipotálamo, apesar dos níveis séricos elevados.", rationale: "A Leptina (hormônio da saciedade) é produzida em maior quantidade no obeso, mas o hipotálamo se torna resistente ao seu sinal, mantendo o impulso de fome.", isCorrect: true },
+                            { text: "Aumento da produção de GLP-1 (Glucagon-like peptide-1), que estimula o apetite.", rationale: "O GLP-1 é um hormônio anorexígeno (inibe o apetite) e está relacionado ao mecanismo de sucesso da cirurgia bariátrica.", isCorrect: false },
+                            { text: "Deficiência de Cortisol, levando à falha na regulação do metabolismo de glicose.", rationale: "O excesso de cortisol (Síndrome de Cushing) pode causar obesidade, mas não é o mecanismo fisiopatológico primário da obesidade comum.", isCorrect: false }
+                        ],
+                        explanation: "O cerne da etiopatogenia da obesidade estabelecida reside na resistência à leptina. O tecido adiposo abundante produz muita leptina, mas os receptores hipotalâmicos tornam-se insensíveis, resultando na falha do feedback de saciedade."
+                    },
+                    {
+                        id: 3, type: "FIXAÇÃO", competence: "Comorbidades Associadas", difficulty: "Fácil", anchor: "Ref: Tópico 1",
+                        question: "Qual das seguintes comorbidades é classificada como uma 'doença relacionada à obesidade' e tem sua prevalência diretamente correlacionada com o aumento do IMC?",
+                        answerOptions: [
+                            { text: "Doença de Crohn.", rationale: "Embora ambas sejam inflamatórias, a Doença de Crohn não possui uma relação causal direta e forte com o IMC como as metabólicas.", isCorrect: false },
+                            { text: "Lupus Eritematoso Sistêmico (LES).", rationale: "O LES é uma doença autoimune sem forte correlação direta com o IMC.", isCorrect: false },
+                            { text: "Apneia Obstrutiva do Sono (AOS).", rationale: "A AOS é altamente prevalente na obesidade devido ao acúmulo de gordura nas vias aéreas superiores, sendo uma comorbidade-chave.", isCorrect: true },
+                            { text: "Tireoidite de Hashimoto.", rationale: "O hipotireoidismo pode levar a ganho de peso, mas a Tireoidite de Hashimoto não é uma doença *causada* pela obesidade.", isCorrect: false },
+                            { text: "Esclerose Múltipla.", rationale: "Não há relação causal direta entre obesidade e Esclerose Múltipla.", isCorrect: false }
+                        ],
+                        explanation: "A Apneia Obstrutiva do Sono (AOS) é uma das comorbidades mais comuns e graves da obesidade, causada pelo acúmulo de tecido adiposo ao redor do pescoço e da faringe, e sua gravidade aumenta com o IMC."
+                    },
+                     {
+                        id: 4, type: "RESIDÊNCIA", competence: "Risco Metabólico", difficulty: "Médio", anchor: "Ref: Tópico 1",
+                        question: "A gordura visceral, em comparação com a gordura subcutânea, está associada a um risco cardiovascular e metabólico significativamente maior. Isso se deve primariamente ao fato de que o tecido adiposo visceral é mais:",
+                        answerOptions: [
+                            { text: "Estável metabolicamente, liberando menos ácidos graxos livres.", rationale: "O tecido adiposo visceral é metabolicamente ativo e libera *mais* ácidos graxos livres e citocinas pró-inflamatórias.", isCorrect: false },
+                            { text: "Sensível à insulina, facilitando a captação de glicose.", rationale: "Geralmente, o tecido adiposo visceral é mais resistente à insulina do que o subcutâneo.", isCorrect: false },
+                            { text: "Ativo metabolicamente, secretando citocinas pró-inflamatórias (ex: TNF-$\alpha$, IL-6) e adipocinas disfuncionais.", rationale: "O perfil de secreção pró-inflamatório do tecido visceral é o que o torna o principal motor da resistência à insulina e disfunção endotelial.", isCorrect: true },
+                            { text: "Lento na taxa de lipólise, poupando energia.", rationale: "Ele é mais ativo e lipolítico, especialmente em resposta ao estresse (cortisol).", isCorrect: false },
+                            { text: "Dependente de estrogênio para sua expansão, sendo mais comum em mulheres pré-menopausa.", rationale: "A gordura visceral é mais comum no padrão androgênico ('maçã'), mais associado a homens e mulheres pós-menopausa.", isCorrect: false }
+                        ],
+                        explanation: "O tecido adiposo visceral é metabolicamente mais ativo, liberando ácidos graxos livres diretamente para a circulação portal, e secreta adipocinas disfuncionais e citocinas inflamatórias, promovendo a disfunção endotelial e a resistência à insulina."
+                    },
+                    {
+                        id: 5, type: "FIXAÇÃO", competence: "Classificação da Obesidade", difficulty: "Fácil", anchor: "Ref: Tópico 1/2",
+                        question: "De acordo com a classificação da OMS, qual valor de IMC define o início da obesidade?",
+                        answerOptions: [
+                            { text: "IMC $\ge 25$ kg/m$^2$.", rationale: "Este valor define o Sobrepeso.", isCorrect: false },
+                            { text: "IMC $\ge 30$ kg/m$^2$.", rationale: "Este é o ponto de corte universalmente aceito para Obesidade Grau I e o início da classificação de obesidade.", isCorrect: true },
+                            { text: "IMC $\ge 35$ kg/m$^2$.", rationale: "Este valor define a Obesidade Grau II.", isCorrect: false },
+                            { text: "IMC $\ge 40$ kg/m$^2$.", rationale: "Este valor define a Obesidade Grau III (Mórbida).", isCorrect: false },
+                            { text: "IMC $\ge 27$ kg/m$^2$ com comorbidades.", rationale: "Este valor é, por vezes, considerado o limite para Sobrepeso com comorbidades, mas não o início da obesidade.", isCorrect: false }
+                        ],
+                        explanation: "O limite inferior para o diagnóstico de obesidade (Grau I) é um Índice de Massa Corporal (IMC) de $30$ kg/m$^2$."
+                    },
+                    {
+                        id: 6, type: "RESIDÊNCIA", competence: "Critérios de Elegibilidade Metabólica", difficulty: "Médio", anchor: "Ref: Tópico 1/4",
+                        question: "Um paciente de 38 anos, IMC de $33$ kg/m$^2$, possui diabetes mellitus tipo 2 (DM2) e apneia obstrutiva do sono (AOS) bem controladas. Considerando o Estadiamento de Edmonton, em qual estágio de risco ele provavelmente se enquadra?",
+                        answerOptions: [
+                            { text: "Estágio 0: Sem risco de comorbidades.", rationale: "Ele já possui DM2 e AOS, o que o exclui do Estágio 0.", isCorrect: false },
+                            { text: "Estágio 1: Risco muito leve de comorbidades.", rationale: "Estágio 1 aplica-se a riscos subclínicos ou fatores de risco leves.", isCorrect: false },
+                            { text: "Estágio 2: Presença de comorbidades clínicas controladas.", rationale: "Estágio 2 é a presença de comorbidades que requerem intervenção, mas são bem controladas. Este é o caso do paciente.", isCorrect: true },
+                            { text: "Estágio 3: Presença de comorbidades significativas e progressivas.", rationale: "Estágio 3 aplica-se a complicações graves, progressivas e não controladas.", isCorrect: false },
+                            { text: "Estágio 4: Doença grave ou incapacitante.", rationale: "Estágio 4 é o risco máximo, com doença potencialmente fatal (ex: insuficiência cardíaca grave).", isCorrect: false }
+                        ],
+                        explanation: "O Estadiamento de Edmonton (EOSS) avalia o risco metabólico e funcional. O Estágio 2 é definido pela presença de comorbidades estabelecidas, mas que estão bem controladas pela intervenção."
+                    },
+                    {
+                        id: 7, type: "FIXAÇÃO", competence: "Mecanismo Hormonal da Saciedade", difficulty: "Fácil", anchor: "Ref: Tópico 1",
+                        question: "Qual hormônio é liberado principalmente pelo estômago e atua no hipotálamo como um potente orexígeno (estimulador de apetite)?",
+                        answerOptions: [
+                            { text: "Peptídeo YY (PYY).", rationale: "O PYY é liberado pelo intestino e é anorexígeno (inibe o apetite).", isCorrect: false },
+                            { text: "Leptina.", rationale: "A Leptina é liberada pelo tecido adiposo e é anorexígena (saciedade).", isCorrect: false },
+                            { text: "Insulina.", rationale: "A Insulina é liberada pelo pâncreas e regula a glicose, atuando como sinal de saciedade, mas não é o orexígeno gástrico.", isCorrect: false },
+                            { text: "Grelina.", rationale: "A Grelina é produzida no estômago e é o principal hormônio estimulador do apetite.", isCorrect: true },
+                            { text: "Colecistocinina (CCK).", rationale: "A CCK é liberada pelo intestino e induz saciedade e esvaziamento da vesícula biliar.", isCorrect: false }
+                        ],
+                        explanation: "A Grelina é o único hormônio circulante conhecido que atua como estimulador do apetite (orexígeno), sendo liberada pelo estômago, com picos antes das refeições."
+                    },
+                    {
+                        id: 8, type: "RESIDÊNCIA", competence: "Risco Cardiometabólico (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 1",
+                        question: "Um paciente com obesidade central (relação cintura/quadril aumentada) e sem diabetes ou hipertensão ainda pode apresentar alto risco cardiovascular devido à disfunção metabólica. Qual teste laboratorial reflete melhor o estado pró-inflamatório crônico subclínico da obesidade?",
+                        answerOptions: [
+                            { text: "Hemoglobina Glicada (HbA1c).", rationale: "Reflete o controle glicêmico a longo prazo, sendo alterado apenas em pré-diabetes/diabetes.", isCorrect: false },
+                            { text: "Ácido Úrico sérico.", rationale: "Embora correlacionado, não é o melhor marcador direto da inflamação crônica associada à disfunção endotelial da obesidade.", isCorrect: false },
+                            { text: "Peptídeo Natriurético Tipo B (BNP).", rationale: "Reflete a sobrecarga volêmica e disfunção ventricular, não a inflamação subclínica.", isCorrect: false },
+                            { text: "Proteína C Reativa de Alta Sensibilidade (PCR-as).", rationale: "A PCR-as é o melhor marcador laboratorial da inflamação sistêmica de baixo grau, que é a base da aterogênese e disfunção endotelial na obesidade.", isCorrect: true },
+                            { text: "TSH (Hormônio Estimulante da Tireoide).", rationale: "Avalia a função tireoidiana, que pode influenciar o peso, mas não a inflamação metabólica.", isCorrect: false }
+                        ],
+                        explanation: "A obesidade, especialmente a visceral, causa um estado inflamatório crônico de baixo grau. A Proteína C Reativa de Alta Sensibilidade (PCR-as) é o melhor biomarcador para quantificar este estado inflamatório subclínico e é um preditor independente de risco cardiovascular."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 2 - Classificação da Obesidade",
+                anchor: "topico-2",
+                summary: [
+                    "A classificação mais utilizada é a do IMC ($\text{peso (kg)}/\text{altura (m)}^2$), com cortes a partir de $30$ kg/m$^2$ para Obesidade Grau I.",
+                    "Obesidade Grau III ou Mórbida é definida por IMC $\ge 40$ kg/m$^2$ ou IMC $\ge 35$ kg/m$^2$ com comorbidades graves.",
+                    "O Estadiamento de Edmonton (EOSS) é superior ao IMC na avaliação de risco, focando na presença e gravidade da comorbidade (Estágios 0 a 4).",
+                    "A obesidade central (gordura visceral) é medida pela Circunferência da Cintura (CC) e é um fator de risco metabólico mais importante que o IMC isolado."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 2.1: Classificação da Obesidade por IMC (OMS)",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Classificação</th>
+                                    <th class="border p-2 text-left">IMC (kg/m$^2$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2">Eutrofia (Peso Normal)</td><td class="border p-2">18,5 a 24,9</td></tr>
+                                <tr><td class="border p-2">Sobrepeso</td><td class="border p-2">25,0 a 29,9</td></tr>
+                                <tr><td class="border p-2 font-medium bg-yellow-50">Obesidade Grau I</td><td class="border p-2 font-medium bg-yellow-50">30,0 a 34,9</td></tr>
+                                <tr><td class="border p-2 font-medium bg-orange-50">Obesidade Grau II</td><td class="border p-2 font-medium bg-orange-50">35,0 a 39,9</td></tr>
+                                <tr><td class="border p-2 font-bold bg-red-50">Obesidade Grau III (Mórbida)</td><td class="border p-2 font-bold bg-red-50">$\ge 40,0$</td></tr>
+                            </tbody>
+                        </table>`
+                    },
+                    {
+                        caption: "Tabela 2.2: Estadiamento de Edmonton (EOSS)",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300 mt-4">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Estágio</th>
+                                    <th class="border p-2 text-left">Critérios de Risco/Complicações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2">EOSS 0</td><td class="border p-2">Sem fatores de risco relacionados à obesidade.</td></tr>
+                                <tr><td class="border p-2">EOSS 1</td><td class="border p-2">Fatores de risco subclínicos (ex: pré-hipertensão, leve alteração laboratorial).</td></tr>
+                                <tr><td class="border p-2">EOSS 2</td><td class="border p-2">Doença estabelecida e controlada (ex: DM2, HAS, AOS).</td></tr>
+                                <tr><td class="border p-2">EOSS 3</td><td class="border p-2">Doença grave, progressiva ou complicações psicológicas e funcionais significativas.</td></tr>
+                                <tr><td class="border p-2">EOSS 4</td><td class="border p-2">Doença incapacitante, com risco de vida (ex: Insuficiência Cardíaca Avançada, Obesidade Maligna).</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 9, type: "FIXAÇÃO", competence: "Classificação por IMC", difficulty: "Fácil", anchor: "Ref: Tópico 2",
+                        question: "Qual faixa de IMC corresponde à Obesidade Grau II (grave), sendo um critério, quando acompanhada de comorbidades, para indicação de cirurgia bariátrica?",
+                        answerOptions: [
+                            { text: "30,0 a 34,9 kg/m$^2$.", rationale: "Esta faixa é a Obesidade Grau I.", isCorrect: false },
+                            { text: "35,0 a 39,9 kg/m$^2$.", rationale: "Esta faixa define a Obesidade Grau II (grave).", isCorrect: true },
+                            { text: "40,0 a 49,9 kg/m$^2$.", rationale: "A partir de 40 kg/m$^2$ é Obesidade Grau III (Mórbida).", isCorrect: false },
+                            { text: "25,0 a 29,9 kg/m$^2$.", rationale: "Esta faixa define o Sobrepeso.", isCorrect: false },
+                            { text: "Qualquer IMC acima de 30 kg/m$^2$.", rationale: "Esta definição abrange todos os graus de obesidade, não apenas o Grau II.", isCorrect: false }
+                        ],
+                        explanation: "Obesidade Grau II é definida por um IMC entre $35,0$ e $39,9$ kg/m$^2$."
+                    },
+                    {
+                        id: 10, type: "RESIDÊNCIA", competence: "Aplicação EOSS", difficulty: "Médio", anchor: "Ref: Tópico 2",
+                        question: "Uma paciente com IMC de $42$ kg/m$^2$ (Grau III) apresenta apenas leve dor articular esporádica e exames laboratoriais normais. No Estadiamento de Edmonton (EOSS), ela seria classificada como:",
+                        answerOptions: [
+                            { text: "EOSS 4, devido ao IMC $\ge 40$ kg/m$^2$.", rationale: "O EOSS não é baseado apenas no IMC, mas na gravidade da complicação. Estágio 4 é para doença incapacitante.", isCorrect: false },
+                            { text: "EOSS 0, pois não apresenta comorbidades.", rationale: "A leve dor articular (problema funcional/físico) a coloca em um estágio superior a 0, que é 'sem risco'.", isCorrect: false },
+                            { text: "EOSS 1, devido à presença de leve dor articular e/ou limitação funcional leve.", rationale: "O Estágio 1 do EOSS inclui a presença de problemas físicos, funcionais ou de bem-estar leves ou subclínicos.", isCorrect: true },
+                            { text: "EOSS 2, pois o IMC elevado é considerado uma 'doença estabelecida'.", rationale: "O IMC elevado por si só não é o critério. O Estágio 2 exige comorbidades estabelecidas, como DM2 ou HAS.", isCorrect: false },
+                            { text: "EOSS 3, devido à alta probabilidade de evolução para DM2.", rationale: "O EOSS classifica o estado atual; a probabilidade futura não é o critério.", isCorrect: false }
+                        ],
+                        explanation: "O EOSS (Estadiamento de Edmonton) foca no risco e dano à saúde. O Estágio 1 é definido por sinais de risco subclínico ou problemas físicos e funcionais leves, como a dor articular esporádica mencionada."
+                    },
+                    {
+                        id: 11, type: "FIXAÇÃO", competence: "Risco Abdominal", difficulty: "Fácil", anchor: "Ref: Tópico 2",
+                        question: "Para o sexo feminino, qual valor de Circunferência da Cintura (CC) é classificado como risco substancialmente aumentado de complicações metabólicas?",
+                        answerOptions: [
+                            { text: "CC $\ge 80$ cm.", rationale: "Este é o limite de 'risco aumentado'.", isCorrect: false },
+                            { text: "CC $\ge 88$ cm.", rationale: "Este valor (ou superior) é o limite para 'risco substancialmente aumentado' em mulheres, conforme a OMS/NCEP ATP III.", isCorrect: true },
+                            { text: "CC $\ge 94$ cm.", rationale: "Este é o limite de 'risco aumentado' para homens.", isCorrect: false },
+                            { text: "CC $\ge 102$ cm.", rationale: "Este é o limite de 'risco substancialmente aumentado' para homens.", isCorrect: false },
+                            { text: "CC $\ge 70$ cm.", rationale: "Este valor está dentro da faixa de normalidade.", isCorrect: false }
+                        ],
+                        explanation: "Valores de Circunferência da Cintura (CC) $\ge 88$ cm em mulheres e $\ge 102$ cm em homens indicam alto risco metabólico devido à obesidade visceral."
+                    },
+                    {
+                        id: 12, type: "RESIDÊNCIA", competence: "EOSS e Tratamento Clínico", difficulty: "Médio", anchor: "Ref: Tópico 2/4",
+                        question: "Um paciente com IMC de $32$ kg/m$^2$ (Grau I) é classificado como EOSS 3, devido à presença de depressão grave e insuficiência cardíaca congestiva (ICC) descompensada. Qual a implicação primária desta classificação no manejo terapêutico?",
+                        answerOptions: [
+                            { text: "Apenas tratamento clínico intensivo e suporte psicológico são indicados.", rationale: "Um EOSS 3 (doença grave) em IMC baixo aumenta o limiar para cirurgia, mas o tratamento deve ser agressivo, podendo incluir cirurgia se a ICC compensar.", isCorrect: false },
+                            { text: "A gravidade do EOSS não influencia o manejo; apenas o IMC é determinante.", rationale: "O EOSS é crucial, pois foca na morbidade. Um EOSS alto, mesmo com IMC mais baixo, exige tratamento intensivo.", isCorrect: false },
+                            { text: "A gravidade das comorbidades exige uma abordagem terapêutica mais agressiva, priorizando o controle imediato da ICC e da depressão.", rationale: "A classificação EOSS 3 indica urgência no manejo das complicações que colocam a vida em risco ou a qualidade de vida. O tratamento agressivo das comorbidades é a prioridade imediata.", isCorrect: true },
+                            { text: "O paciente tem indicação imediata de cirurgia bariátrica, independentemente da estabilidade da ICC e depressão.", rationale: "O paciente precisa primeiro ter suas comorbidades graves (ICC, depressão) estabilizadas antes de qualquer cirurgia eletiva.", isCorrect: false },
+                            { text: "O manejo deve ser postergado até que o paciente atinja o IMC $\ge 40$ kg/m$^2$.", rationale: "Isto contraria o princípio do EOSS, que prioriza o risco de doença e não apenas o peso.", isCorrect: false }
+                        ],
+                        explanation: "O Estadiamento de Edmonton (EOSS) indica que a obesidade causou danos graves (Estágio 3). A prioridade no manejo é a intervenção agressiva e multidisciplinar para controlar as comorbidades mais graves, como a ICC descompensada e a depressão, antes de considerar qualquer intervenção cirúrgica eletiva."
+                    },
+                    {
+                        id: 13, type: "FIXAÇÃO", competence: "Fisiopatologia", difficulty: "Fácil", anchor: "Ref: Tópico 2",
+                        question: "Em termos de distribuição de gordura, o padrão 'androide' (tipo maçã) se caracteriza por acúmulo de gordura predominantemente:",
+                        answerOptions: [
+                            { text: "Ginecoide (subcutânea nas coxas e quadris).", rationale: "Isto descreve o padrão 'ginecoide' (tipo pera).", isCorrect: false },
+                            { text: "Visceral (intra-abdominal).", rationale: "O padrão 'androide' é sinônimo de obesidade abdominal ou visceral, que confere maior risco metabólico.", isCorrect: true },
+                            { text: "Subcutânea em membros superiores.", rationale: "Este não é o padrão típico de alto risco metabólico.", isCorrect: false },
+                            { text: "Intramuscular (entre as fibras musculares).", rationale: "O acúmulo intramuscular é distinto e não primariamente o foco do padrão androide.", isCorrect: false },
+                            { text: "Cárdio-pericárdica e mediastinal.", rationale: "Embora gordura ectópica seja um problema, o padrão é definido pela distribuição abdominal geral.", isCorrect: false }
+                        ],
+                        explanation: "O padrão androide (maçã) é a obesidade central ou visceral, associada a maior risco de resistência à insulina e doenças cardiovasculares."
+                    },
+                    {
+                        id: 14, type: "RESIDÊNCIA", competence: "Critério de Peso Pré-Operatório", difficulty: "Difícil", anchor: "Ref: Tópico 2/4",
+                        question: "A indicação de cirurgia bariátrica para pacientes com IMC entre $30$ e $35$ kg/m$^2$ é reservada para quais condições específicas, conforme diretrizes internacionais e brasileiras?",
+                        answerOptions: [
+                            { text: "Apenas para Obesidade Grau I com Dislipidemia isolada e sem DM2.", rationale: "O critério é mais focado em doenças de alto risco.", isCorrect: false },
+                            { text: "Apenas para Obesidade Grau I com Diabetes Mellitus Tipo 2 (DM2) de difícil controle.", rationale: "O critério central para este IMC é o tratamento de comorbidades metabólicas graves, sendo o DM2 (principalmente o de difícil controle) o principal alvo.", isCorrect: true },
+                            { text: "Para qualquer Obesidade Grau I que tenha falhado no tratamento clínico por mais de 5 anos.", rationale: "O tempo de falha é um critério mais geral; o foco aqui é o DM2 não controlado.", isCorrect: false },
+                            { text: "Para pacientes com IMC $\ge 30$ kg/m$^2$ e síndrome do ovário policístico (SOP).", rationale: "A SOP não é o critério mais forte; o foco é o DM2.", isCorrect: false },
+                            { text: "Apenas para pacientes que já realizaram bandagem gástrica sem sucesso.", rationale: "Este é um critério para cirurgia de revisão, não para a cirurgia primária neste IMC.", isCorrect: false }
+                        ],
+                        explanation: "As diretrizes recentes (notavelmente a de 2016) expandiram a indicação de cirurgia para IMC $30-35$ kg/m$^2$ focando primariamente no tratamento de DM2 de difícil controle (cirurgia metabólica)."
+                    },
+                    {
+                        id: 15, type: "FIXAÇÃO", competence: "Conceito de Superobesidade", difficulty: "Médio", anchor: "Ref: Tópico 2",
+                        question: "Qual termo é utilizado para classificar a obesidade mórbida extrema, associada aos maiores riscos perioperatórios e de comorbidades, de acordo com o IMC?",
+                        answerOptions: [
+                            { text: "Obesidade Grau II (Grave).", rationale: "IMC $35$-$39,9$ kg/m$^2$.", isCorrect: false },
+                            { text: "Obesidade Grau III (Mórbida).", rationale: "IMC $\ge 40$ kg/m$^2$.", isCorrect: false },
+                            { text: "Superobesidade.", rationale: "Superobesidade é o termo comumente utilizado para IMC $\ge 50$ kg/m$^2$.", isCorrect: true },
+                            { text: "Obesidade Hipertrófica.", rationale: "Refere-se ao aumento do tamanho das células adiposas, não à classificação por IMC.", isCorrect: false },
+                            { text: "Obesidade Super-Super.", rationale: "Este termo não é padrão. O termo mais aceito é Superobesidade.", isCorrect: false }
+                        ],
+                        explanation: "Embora Obesidade Mórbida seja $\ge 40$ kg/m$^2$, a Superobesidade ($\ge 50$ kg/m$^2$) é uma subcategoria que reconhece o risco cirúrgico e metabólico significativamente maior."
+                    },
+                    {
+                        id: 16, type: "RESIDÊNCIA", competence: "Risco Metabólico (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 2",
+                        question: "A medição da Circunferência da Cintura (CC) é um preditor de risco cardiovascular superior ao IMC isolado porque reflete diretamente:",
+                        answerOptions: [
+                            { text: "O percentual total de gordura corporal.", rationale: "O IMC se correlaciona melhor com o percentual total de gordura corporal.", isCorrect: false },
+                            { text: "A quantidade de massa magra muscular.", rationale: "A CC não mede a massa magra.", isCorrect: false },
+                            { text: "A distribuição subcutânea de gordura.", rationale: "A CC reflete primariamente a gordura visceral, que é mais perigosa.", isCorrect: false },
+                            { text: "O grau de obesidade visceral e o estado pró-inflamatório associado.", rationale: "A gordura visceral é a mais metabolicamente ativa e pró-inflamatória, sendo bem correlacionada com a CC.", isCorrect: true },
+                            { text: "A reserva calórica total do indivíduo.", rationale: "O IMC total ou o peso absoluto seriam melhores para a reserva calórica total.", isCorrect: false }
+                        ],
+                        explanation: "A Circunferência da Cintura é um marcador indireto, mas robusto, da Obesidade Visceral, que é o tipo de gordura mais intimamente ligado à resistência à insulina, dislipidemia, e ao estado inflamatório de baixo grau que leva à aterosclerose."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 3 - Colelitíase (Cálculos na Vesícula Biliar)",
+                anchor: "topico-3",
+                summary: [
+                    "A colelitíase (cálculos na vesícula biliar) é comum em pacientes obesos devido à supersaturação biliar de colesterol (principalmente na obesidade de padrão androide).",
+                    "A cirurgia bariátrica aumenta drasticamente o risco de colelitíase de colesterol no pós-operatório (PO) devido à rápida perda de peso e à subsequente mobilização de colesterol biliar.",
+                    "O manejo ideal é a Colecistectomia Profilática concomitante à cirurgia bariátrica (principalmente no Bypass Gástrico) em pacientes que já apresentam cálculos (colelitíase sintomática ou assintomática).",
+                    "A profilaxia pós-operatória com ácido ursodesoxicólico (UDCA) é indicada para pacientes que não fizeram colecistectomia e que não tinham cálculos no pré-operatório, reduzindo o risco de formação de novos cálculos."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 3.1: Risco de Colelitíase e Manejo Perioperatório",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Situação do Paciente</th>
+                                    <th class="border p-2 text-left">Recomendação de Manejo (Padrão)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Colelitíase SINTOMÁTICA Pré-Op</td><td class="border p-2">Colecistectomia Concomitante (junto com a bariátrica).</td></tr>
+                                <tr><td class="border p-2 font-medium">Colelitíase ASSINTOMÁTICA Pré-Op</td><td class="border p-2">Colecistectomia Concomitante (Altamente Recomendado, especialmente no Bypass).</td></tr>
+                                <tr><td class="border p-2 font-medium">Vesícula ÍNTEGRA (Sem cálculos)</td><td class="border p-2">Sem colecistectomia. Profilaxia com UDCA (Ácido Ursodesoxicólico) no PO por 6 meses.</td></tr>
+                                <tr><td class="border p-2 font-medium">Sintomas Pós-Bariátrica Tardia</td><td class="border p-2">Colecistectomia (Tratamento definitivo).</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 17, type: "FIXAÇÃO", competence: "Etiologia da Colelitíase na Obesidade", difficulty: "Fácil", anchor: "Ref: Tópico 3",
+                        question: "O principal mecanismo etiopatogênico da formação de cálculos biliares em pacientes obesos é:",
+                        answerOptions: [
+                            { text: "Deficiência primária de sais biliares.", rationale: "A deficiência primária de sais biliares está mais relacionada à Doença de Crohn ou ressecção ileal.", isCorrect: false },
+                            { text: "Supersaturação da bile com colesterol.", rationale: "A obesidade, especialmente a visceral, aumenta a síntese e secreção de colesterol, resultando em supersaturação da bile.", isCorrect: true },
+                            { text: "Estase biliar por disfunção do esfíncter de Oddi.", rationale: "A estase é um fator coadjuvante, mas não o principal mecanismo na obesidade.", isCorrect: false },
+                            { text: "Aumento da concentração de bilirrubinato de cálcio na bile.", rationale: "Isso leva à formação de cálculos pigmentados, menos comuns na obesidade.", isCorrect: false },
+                            { text: "Infecção crônica da parede da vesícula biliar.", rationale: "A infecção é consequência da colelitíase/colecistite, não a causa primária.", isCorrect: false }
+                        ],
+                        explanation: "A obesidade é um estado hipercolesterolêmico, levando à bile supersaturada de colesterol, o principal componente dos cálculos formados neste contexto."
+                    },
+                    {
+                        id: 18, type: "RESIDÊNCIA", competence: "Colecistectomia Profilática", difficulty: "Médio", anchor: "Ref: Tópico 3",
+                        question: "Um cirurgião está realizando um Bypass Gástrico em Y-de-Roux (BGYR) em uma paciente com IMC de $48$ kg/m$^2$. A ultrassonografia pré-operatória revelou múltiplos cálculos assintomáticos na vesícula biliar. Qual a conduta MAIS recomendada neste caso?",
+                        answerOptions: [
+                            { text: "Realizar a cirurgia bariátrica e prescrever UDCA no pós-operatório (PO) por 6 meses.", rationale: "UDCA é apenas para vesículas sem cálculo. Cálculos presentes requerem remoção.", isCorrect: false },
+                            { text: "Realizar apenas o BGYR e monitorar o surgimento de sintomas de colecistite aguda.", rationale: "O risco de colecistite sintomática no PO é alto e deve ser prevenido, especialmente com o estômago excluso.", isCorrect: false },
+                            { text: "Realizar colecistectomia laparoscópica no mesmo tempo cirúrgico do BGYR.", rationale: "A presença de cálculos pré-operatórios é uma indicação forte para colecistectomia profilática concomitante, devido ao alto risco de colecistite sintomática no PO.", isCorrect: true },
+                            { text: "Postergue a colecistectomia para 1 ano após o BGYR.", rationale: "Isso expõe a paciente ao risco de colecistite aguda no período de perda de peso acelerada.", isCorrect: false },
+                            { text: "Converter a cirurgia para uma Gastrectomia Vertical (Sleeve), que tem menor risco de colelitíase.", rationale: "Embora o risco seja menor, a paciente já tem cálculos, o que anula a vantagem. A colecistectomia concomitante ainda é a melhor opção.", isCorrect: false }
+                        ],
+                        explanation: "Pacientes que já têm colelitíase pré-operatória, mesmo assintomática, devem ser submetidos à colecistectomia concomitante à cirurgia bariátrica, devido ao risco elevado de colecistite aguda no período de rápida perda de peso."
+                    },
+                    {
+                        id: 19, type: "FIXAÇÃO", competence: "Risco Pós-Operatório", difficulty: "Fácil", anchor: "Ref: Tópico 3",
+                        question: "Após a cirurgia bariátrica, o pico de risco para a formação de novos cálculos biliares de colesterol ocorre em qual período de tempo?",
+                        answerOptions: [
+                            { text: "Nas primeiras 4 semanas de PO.", rationale: "Muito cedo. Este período é mais relacionado a complicações agudas (vazamento, sangramento).", isCorrect: false },
+                            { text: "Entre 6 e 12 meses de PO.", rationale: "Este é o período de maior perda de peso acelerada, culminando no pico de risco para colelitíase de novo.", isCorrect: true },
+                            { text: "Após 2 anos de PO.", rationale: "O risco diminui após o platô da perda de peso.", isCorrect: false },
+                            { text: "Apenas após 5 anos de PO.", rationale: "O risco inicial é o mais alto.", isCorrect: false },
+                            { text: "O risco é constante ao longo do tempo.", rationale: "O risco é maior no período de perda de peso acelerada.", isCorrect: false }
+                        ],
+                        explanation: "O período de maior risco para o desenvolvimento de cálculos é durante a fase de maior perda de peso, que tipicamente ocorre entre 6 e 12 meses após a cirurgia."
+                    },
+                    {
+                        id: 20, type: "RESIDÊNCIA", competence: "Manejo da Vesícula Íntegra", difficulty: "Médio", anchor: "Ref: Tópico 3",
+                        question: "Qual intervenção farmacológica é recomendada no pós-operatório imediato de pacientes bariátricos (especialmente BGYR) que tinham a vesícula biliar íntegra e sem cálculos no pré-operatório, para reduzir o risco de colelitíase de novo?",
+                        answerOptions: [
+                            { text: "Metformina 850 mg/dia por 12 meses.", rationale: "A Metformina não é um agente preventivo de colelitíase.", isCorrect: false },
+                            { text: "Ácido Ursodesoxicólico (UDCA) 600-1200 mg/dia por 6 meses.", rationale: "O UDCA é o agente profilático de escolha, pois diminui a saturação de colesterol da bile, sendo usado por 6 meses a 1 ano.", isCorrect: true },
+                            { text: "Omeprazol 40 mg/dia por tempo indeterminado.", rationale: "O Omeprazol é usado para úlceras marginais e não previne colelitíase.", isCorrect: false },
+                            { text: "Colestiramina 4g/dia por 3 meses.", rationale: "A Colestiramina é usada para diarreia biliar (sequestrante de ácidos biliares), não para prevenção de cálculos.", isCorrect: false },
+                            { text: "Não há necessidade de profilaxia. Apenas monitorização.", rationale: "Devido ao alto risco, a profilaxia com UDCA é padrão de cuidado em muitos centros.", isCorrect: false }
+                        ],
+                        explanation: "O Ácido Ursodesoxicólico (UDCA) deve ser prescrito profilaticamente em pacientes sem cálculos pré-operatórios, iniciando no pós-operatório, para reduzir a saturação de colesterol e prevenir a formação de novos cálculos biliares."
+                    },
+                    {
+                        id: 21, type: "FIXAÇÃO", competence: "Cálculo de Colesterol", difficulty: "Fácil", anchor: "Ref: Tópico 3",
+                        question: "O principal tipo de cálculo biliar associado à obesidade e à rápida perda de peso pós-cirurgia bariátrica é o cálculo de:",
+                        answerOptions: [
+                            { text: "Bilirrubinato de Cálcio (pigmentado preto).", rationale: "Comum em doenças hemolíticas.", isCorrect: false },
+                            { text: "Colesterol (cálculos puros ou mistos com predominância de colesterol).", rationale: "O aumento da secreção de colesterol biliar é o mecanismo central na obesidade e perda de peso rápida.", isCorrect: true },
+                            { text: "Bilirrubina não conjugada (pigmentado marrom).", rationale: "Comum em infecções crônicas e estase biliar (ex: ascaridíase).", isCorrect: false },
+                            { text: "Oxalato de Cálcio.", rationale: "Este é um cálculo renal, não biliar.", isCorrect: false },
+                            { text: "Carbonato de Cálcio.", rationale: "Raro e não primariamente associado à obesidade.", isCorrect: false }
+                        ],
+                        explanation: "A dismetabolia lipídica da obesidade e a rápida mobilização de gordura após a cirurgia bariátrica promovem a formação de cálculos de colesterol."
+                    },
+                    {
+                        id: 22, type: "RESIDÊNCIA", competence: "Complicações de Colelitíase (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 3/7",
+                        question: "Uma paciente submetida a Bypass Gástrico há 8 meses (perda de peso rápida) chega à emergência com dor abdominal em quadrante superior direito (QSD), febre e icterícia. A colangiopancreatografia por ressonância magnética (CPRM) revela um cálculo no colédoco. Qual é a via de acesso terapêutico mais indicada, considerando o BGYR prévio?",
+                        answerOptions: [
+                            { text: "Colangiopancreatografia Retrógrada Endoscópica (CPRE) padrão.", rationale: "A CPRE padrão é inviável devido à anatomia alterada do BGYR, que impede o acesso ao duodeno e papila.", isCorrect: false },
+                            { text: "Laparotomia exploradora para coledocotomia e retirada do cálculo.", rationale: "É uma opção, mas a abordagem endoscópica é preferível e menos invasiva.", isCorrect: false },
+                            { text: "CPRE assistida por enteroscopia (via oral) ou CPRE por acesso trans-gástrico (via laparoscópica ou endoscopia intervencionista).", rationale: "Devido ao 'limbo' ou estômago excluso, o acesso à papila requer técnicas avançadas como a enteroscopia assistida ou o acesso trans-gástrico.", isCorrect: true },
+                            { text: "Apenas Colecistectomia de urgência, pois o cálculo migrará espontaneamente.", rationale: "A colecistectomia não resolve a coledocolitíase. O cálculo impactado no colédoco deve ser removido.", isCorrect: false },
+                            { text: "Ácido Ursodesoxicólico em dose alta para dissolução do cálculo.", rationale: "O UDCA é ineficaz para cálculos já formados e impactados, que requerem remoção mecânica.", isCorrect: false }
+                        ],
+                        explanation: "A coledocolitíase em pacientes com BGYR é desafiadora. O acesso endoscópico padrão (CPRE) é impossível devido ao estômago excluso. O tratamento requer CPRE por enteroscopia de duplo balão (ou única) ou, em centros especializados, CPRE por acesso trans-gástrico assistido por laparoscopia ou endoscopia intervencionista."
+                    },
+                    {
+                        id: 23, type: "FIXAÇÃO", competence: "Sintomatologia", difficulty: "Fácil", anchor: "Ref: Tópico 3",
+                        question: "O quadro clínico mais comum de colelitíase sintomática é a cólica biliar, que tipicamente se manifesta como dor:",
+                        answerOptions: [
+                            { text: "Em cólon descendente, associada a constipação.", rationale: "Sugere distúrbio intestinal, como diverticulite.", isCorrect: false },
+                            { text: "Epigástrica ou em quadrante superior direito (QSD), de forte intensidade, pós-prandial e que se irradia para o dorso (escápula).", rationale: "Esta é a descrição clássica da cólica biliar causada pela impactação transitória do cálculo no ducto cístico.", isCorrect: true },
+                            { text: "Em fossa ilíaca direita, com febre e náuseas.", rationale: "Sugere apendicite.", isCorrect: false },
+                            { text: "Em flanco esquerdo, irradiando-se para a região inguinal.", rationale: "Sugere cólica renal.", isCorrect: false },
+                            { text: "Difusa em todo o abdômen, associada a distensão.", rationale: "Sugere peritonite ou obstrução intestinal.", isCorrect: false }
+                        ],
+                        explanation: "A cólica biliar é uma dor visceral, intensa, tipicamente no epigástrio ou QSD, com irradiação clássica para a escápula direita (sinal de Kehr)."
+                    },
+                    {
+                        id: 24, type: "RESIDÊNCIA", competence: "Risco e Cirurgia (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 3/5",
+                        question: "Entre as duas técnicas bariátricas mais comuns (Bypass Gástrico em Y-de-Roux - BGYR e Gastrectomia Vertical - GV/Sleeve), qual delas está associada ao MAIOR risco de colelitíase pós-operatória de novo, e por quê?",
+                        answerOptions: [
+                            { text: "GV, por causa da redução da capacidade gástrica e estase biliar.", rationale: "O Sleeve tem um risco menor que o BGYR.", isCorrect: false },
+                            { text: "BGYR, por causa do desvio do trânsito intestinal e redução da circulação entero-hepática de sais biliares.", rationale: "O BGYR altera a anatomia, o que pode impactar a circulação entero-hepática (embora o principal fator seja a perda rápida de peso, o BGYR complica o manejo pós-colecistectomia, tornando a profilaxia obrigatória).", isCorrect: true },
+                            { text: "Ambas possuem risco idêntico, pois o fator limitante é a perda de peso.", rationale: "Embora a perda de peso seja o principal fator, o BGYR está associado a um risco marginalmente maior e mais complicado de tratar.", isCorrect: false },
+                            { text: "GV, por causa do risco aumentado de refluxo gastroesofágico (DRGE).", rationale: "DRGE é uma complicação do Sleeve, não um fator de risco primário para colelitíase.", isCorrect: false },
+                            { text: "Nenhuma, pois ambas promovem melhora metabólica que protege contra a litogênese.", rationale: "O risco *aumenta* no PO de ambas devido à perda de peso rápida.", isCorrect: false }
+                        ],
+                        explanation: "O Bypass Gástrico em Y-de-Roux está associado a um risco discretamente maior de colelitíase de novo do que o Sleeve. No entanto, o fator mais crítico é a rapidíssima perda de peso, que promove a supersaturação biliar de colesterol. A dificuldade de acesso à via biliar após o BGYR torna o tratamento de complicações mais complexo e reforça a necessidade de profilaxia."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 4 - Abordagem Terapêutica, Tratamento Clínico e Critérios de Elegibilidade",
+                anchor: "topico-4",
+                summary: [
+                    "O tratamento da obesidade é sempre multifatorial: Mudança de Estilo de Vida (MEV) + Farmacoterapia + Cirurgia (última linha, mas mais eficaz).",
+                    "A farmacoterapia atua em eixos como inibição da lipase (Orlistat) ou controle do apetite/saciedade (agonistas de GLP-1, como Liraglutida, Semaglutida).",
+                    "Critérios de Elegibilidade Cirúrgica (ABU/CFM): IMC $\ge 40$ kg/m$^2$ OU IMC $\ge 35$ kg/m$^2$ com comorbidades (DM2, HAS, AOS, etc.) OU (Cirurgia Metabólica) IMC $\ge 30$ kg/m$^2$ com DM2 de difícil controle.",
+                    "Requisito Mandatório: Falha do tratamento clínico e conservador por pelo menos 2 anos, além de avaliação multidisciplinar completa (nutricional, psicológica/psiquiátrica, cardiológica)."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 4.1: Opções de Tratamento e Indicação",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Estratégia</th>
+                                    <th class="border p-2 text-left">Principais Indicações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Estilo de Vida (Dieta/Exercício)</td><td class="border p-2">Sempre o pilar em todos os graus de Obesidade.</td></tr>
+                                <tr><td class="border p-2 font-medium">Farmacoterapia (GLP-1 Agonistas, etc.)</td><td class="border p-2">IMC $\ge 30$ kg/m$^2$ ou IMC $\ge 27$ kg/m$^2$ com comorbidades, falha na MEV.</td></tr>
+                                <tr><td class="border p-2 font-bold bg-green-50">Cirurgia Bariátrica</td><td class="border p-2 font-bold bg-green-50">IMC $\ge 40$ kg/m$^2$ OU IMC $\ge 35$ kg/m$^2$ com comorbidades.</td></tr>
+                                <tr><td class="border p-2 font-bold bg-green-50">Cirurgia Metabólica</td><td class="border p-2 font-bold bg-green-50">IMC $\ge 30$ kg/m$^2$ a $< 35$ kg/m$^2$ com DM2 de difícil controle.</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 25, type: "FIXAÇÃO", competence: "Tratamento Clínico", difficulty: "Fácil", anchor: "Ref: Tópico 4",
+                        question: "Qual classe de fármacos, comumente utilizada no tratamento clínico da obesidade, atua no aumento da saciedade e retardo do esvaziamento gástrico, sendo agonista do receptor GLP-1?",
+                        answerOptions: [
+                            { text: "Inibidores da lipase (ex: Orlistat).", rationale: "Orlistat atua na inibição da absorção de gordura intestinal.", isCorrect: false },
+                            { text: "Agonistas do receptor de GLP-1 (ex: Liraglutida, Semaglutida).", rationale: "Estes medicamentos mimetizam o GLP-1, aumentando a saciedade e controlando a glicemia.", isCorrect: true },
+                            { text: "Inibidores seletivos de recaptação de serotonina (ISRS).", rationale: "Alguns ISRS podem causar ganho de peso, e não são a primeira linha específica para obesidade.", isCorrect: false },
+                            { text: "Hormônios tireoidianos.", rationale: "Usados apenas em casos de hipotireoidismo.", isCorrect: false },
+                            { text: "Diuréticos de alça (ex: Furosemida).", rationale: "Usados para manejo de sobrecarga volêmica, não para obesidade.", isCorrect: false }
+                        ],
+                        explanation: "Os agonistas de GLP-1 são injetáveis ou orais que regulam o apetite e o metabolismo da glicose, sendo altamente eficazes no tratamento da obesidade e DM2."
+                    },
+                    {
+                        id: 26, type: "RESIDÊNCIA", competence: "Indicação Cirúrgica Clássica", difficulty: "Médio", anchor: "Ref: Tópico 4",
+                        question: "Um paciente de 45 anos, com IMC de $38$ kg/m$^2$, apresenta hipertensão arterial sistêmica (HAS) e dislipidemia, ambos controlados com medicação. Ele tentou tratamento clínico por 3 anos sem sucesso. Qual é a conduta cirúrgica mais apropriada?",
+                        answerOptions: [
+                            { text: "Cirurgia não indicada, pois o IMC é inferior a $40$ kg/m$^2$.", rationale: "O IMC $\ge 35$ kg/m$^2$ COM comorbidades é uma indicação clássica.", isCorrect: false },
+                            { text: "Indicação de cirurgia bariátrica, pois o IMC $\ge 35$ kg/m$^2$ está associado a comorbidades estabelecidas e houve falha no tratamento clínico.", rationale: "Este é o cenário de indicação clássica: IMC Grau II + Comorbidades + Falha Clínica.", isCorrect: true },
+                            { text: "Indicação apenas se as comorbidades estivessem descontroladas (EOSS 3 ou 4).", rationale: "A indicação existe mesmo com comorbidades controladas, pois a obesidade é a causa de base.", isCorrect: false },
+                            { text: "Somente se o paciente tivesse Apneia Obstrutiva do Sono (AOS) grave, que é a comorbidade mais forte.", rationale: "HAS e dislipidemia também são comorbidades de alto risco que justificam a cirurgia neste IMC.", isCorrect: false },
+                            { text: "Indicação de cirurgia metabólica apenas se o paciente fosse diabético (DM2).", rationale: "Embora o DM2 seja o foco metabólico, a indicação para HAS/Dislipidemia se enquadra na indicação bariátrica padrão.", isCorrect: false }
+                        ],
+                        explanation: "Os critérios clássicos de elegibilidade para cirurgia bariátrica incluem IMC $\ge 35$ kg/m$^2$ com comorbidades OU IMC $\ge 40$ kg/m$^2$ sem comorbidades. Este paciente preenche o primeiro critério."
+                    },
+                    {
+                        id: 27, type: "FIXAÇÃO", competence: "Pré-Requisito Cirúrgico", difficulty: "Fácil", anchor: "Ref: Tópico 4",
+                        question: "Antes de qualquer cirurgia bariátrica, o paciente deve obrigatoriamente passar por qual processo?",
+                        answerOptions: [
+                            { text: "Atingir um IMC $\le 35$ kg/m$^2$ através de dieta.", rationale: "Não é obrigatório atingir um peso alvo, apenas a documentação da falha do tratamento conservador.", isCorrect: false },
+                            { text: "Realizar uma Endoscopia Digestiva Alta (EDA) e uma Colonoscopia.", rationale: "A EDA é obrigatória; a Colonoscopia só é indicada conforme rastreio.", isCorrect: false },
+                            { text: "Falha do tratamento clínico e conservador por pelo menos 2 anos e avaliação multidisciplinar completa.", rationale: "Este é o requisito fundamental no Brasil para documentar a cronicidade da doença e a adequação do paciente.", isCorrect: true },
+                            { text: "Assinar um termo de que fará a cirurgia apenas por motivos estéticos.", rationale: "O motivo estético é contraindicado. A cirurgia é para tratamento de doença.", isCorrect: false },
+                            { text: "Tentar e falhar com pelo menos três diferentes classes de medicamentos antiobesidade.", rationale: "A falha do tratamento é clínica/conservadora, não estritamente farmacológica.", isCorrect: false }
+                        ],
+                        explanation: "A cirurgia bariátrica é uma decisão complexa que exige a documentação da falha do tratamento conservador (dieta, exercício) por no mínimo 2 anos e a comprovação da estabilidade psicológica e clínica por uma equipe multidisciplinar."
+                    },
+                    {
+                        id: 28, type: "RESIDÊNCIA", competence: "Cirurgia Metabólica", difficulty: "Difícil", anchor: "Ref: Tópico 4",
+                        question: "Um paciente de 52 anos, com IMC de $32$ kg/m$^2$, é portador de Diabetes Mellitus Tipo 2 (DM2) há 10 anos, utilizando múltiplas drogas (incluindo insulina basal e prandial) e apresentando hemoglobina glicada (HbA1c) de $9,5\%$. Ele não possui outras comorbidades graves. Qual a indicação cirúrgica e a justificativa?",
+                        answerOptions: [
+                            { text: "Cirurgia bariátrica (BGYR) contraindicada, pois o IMC é inferior a $35$ kg/m$^2$.", rationale: "A cirurgia metabólica (foco no DM2) é indicada em IMC mais baixo.", isCorrect: false },
+                            { text: "Cirurgia Metabólica (BGYR) indicada devido à falha no controle do DM2 (HbA1c > 7,0%) com IMC entre $30$ e $35$ kg/m$^2$.", rationale: "Este é o critério exato da Cirurgia Metabólica: DM2 de difícil controle em IMC Grau I.", isCorrect: true },
+                            { text: "Indicação de Gastrectomia Vertical (Sleeve) como tratamento exclusivo, pois tem menor risco nutricional.", rationale: "Embora o Sleeve seja uma opção, o BGYR é considerado o padrão-ouro para o controle metabólico do DM2.", isCorrect: false },
+                            { text: "Tratamento clínico intensivo com agonistas de GLP-1 e nova tentativa de dieta por mais 2 anos.", rationale: "Dado o DM2 descontrolado (HbA1c $9,5\%$) e a falha prévia, a cirurgia é a opção mais eficaz para remissão.", isCorrect: false },
+                            { text: "Indicação de balão intragástrico, que é o procedimento ideal para Obesidade Grau I.", rationale: "O balão é um tratamento endoscópico, temporário e com eficácia inferior à cirurgia para remissão de DM2.", isCorrect: false }
+                        ],
+                        explanation: "A Cirurgia Metabólica expandiu o critério cirúrgico para DM2 de difícil controle em pacientes com IMC entre $30$ e $35$ kg/m$^2$. O Bypass Gástrico em Y-de-Roux (BGYR) é a técnica preferencial por seus fortes efeitos incretínicos."
+                    },
+                    {
+                        id: 29, type: "FIXAÇÃO", competence: "Medicamentos", difficulty: "Fácil", anchor: "Ref: Tópico 4",
+                        question: "O Orlistat, medicamento que atua no tratamento clínico da obesidade, possui qual mecanismo de ação principal?",
+                        answerOptions: [
+                            { text: "Aumento da recaptação de serotonina e dopamina.", rationale: "Mecanismo de fármacos como a Sibutramina (retirada em muitos países).", isCorrect: false },
+                            { text: "Agonista do receptor de GLP-1.", rationale: "Mecanismo de fármacos injetáveis (ex: Liraglutida, Semaglutida).", isCorrect: false },
+                            { text: "Inibição da lipase pancreática e gástrica, reduzindo a absorção de gordura.", rationale: "Este é o mecanismo do Orlistat, que resulta em esteatorreia como efeito colateral.", isCorrect: true },
+                            { text: "Aumento da termogênese (produção de calor).", rationale: "Mecanismo de estimulantes (ex: anfetaminas).", isCorrect: false },
+                            { text: "Bloqueio do receptor de Grellina, inibindo o apetite.", rationale: "Não há fármaco aprovado com este mecanismo puro.", isCorrect: false }
+                        ],
+                        explanation: "O Orlistat inibe as enzimas digestivas (lipases), impedindo a quebra e a absorção de cerca de $30\%$ da gordura alimentar."
+                    },
+                    {
+                        id: 30, type: "RESIDÊNCIA", competence: "Contraindicações Cirúrgicas", difficulty: "Médio", anchor: "Ref: Tópico 4",
+                        question: "Qual das seguintes condições representa uma contraindicação ABSOLUTA à cirurgia bariátrica?",
+                        answerOptions: [
+                            { text: "Idade superior a 65 anos.", rationale: "A idade avançada é uma contraindicação *relativa*, dependendo do risco cirúrgico e funcional.", isCorrect: false },
+                            { text: "IMC $\ge 50$ kg/m$^2$ (Superobesidade).", rationale: "Não é contraindicação; é uma indicação que exige cuidado especial.", isCorrect: false },
+                            { text: "Transtorno psiquiátrico grave não controlado ou uso de drogas ilícitas.", rationale: "Pacientes com transtornos graves (ex: esquizofrenia descompensada) ou dependência química ativa não devem ser operados devido ao alto risco de não adesão e desfechos desfavoráveis.", isCorrect: true },
+                            { text: "Diagnóstico de Esôfago de Barrett (sem displasia de alto grau).", rationale: "É uma preocupação, mas não uma contraindicação absoluta. O Sleeve é preferencialmente evitado.", isCorrect: false },
+                            { text: "Uso contínuo de anticoagulantes orais (ACO).", rationale: "O ACO deve ser substituído por heparina perioperatória, mas não contraindica a cirurgia em si.", isCorrect: false }
+                        ],
+                        explanation: "As contraindicações absolutas incluem transtornos psiquiátricos graves e não controlados, uso ativo de drogas/álcool e doenças endócrinas não tratadas que causam obesidade (ex: Síndrome de Cushing)."
+                    },
+                    {
+                        id: 31, type: "FIXAÇÃO", competence: "Abordagem Multidisciplinar", difficulty: "Fácil", anchor: "Ref: Tópico 4",
+                        question: "Qual profissional da equipe multidisciplinar é fundamental para avaliar a prontidão do paciente para as mudanças de estilo de vida e documentar a ausência de transtornos alimentares ou psiquiátricos descompensados antes da cirurgia?",
+                        answerOptions: [
+                            { text: "O Cirurgião Bariátrico.", rationale: "O cirurgião realiza a avaliação técnica e a cirurgia.", isCorrect: false },
+                            { text: "O Nutricionista.", rationale: "O nutricionista avalia o estado nutricional e planeja a dieta.", isCorrect: false },
+                            { text: "O Psicólogo/Psiquiatra.", rationale: "Estes profissionais são essenciais para avaliar a saúde mental, a prontidão do paciente e a adesão ao tratamento pós-operatório.", isCorrect: true },
+                            { text: "O Endocrinologista.", rationale: "O endocrinologista avalia e trata as comorbidades metabólicas.", isCorrect: false },
+                            { text: "O Cardiologista.", rationale: "O cardiologista avalia o risco cardiovascular perioperatório.", isCorrect: false }
+                        ],
+                        explanation: "A avaliação psicológica/psiquiátrica é mandatória para identificar contraindicações e garantir a capacidade de adesão do paciente ao regime pós-operatório, que é vitalício."
+                    },
+                    {
+                        id: 32, type: "RESIDÊNCIA", competence: "Idade Limite (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 4",
+                        question: "Uma adolescente de 16 anos, IMC de $45$ kg/m$^2$, com DM2 e pseudo-tumor cerebral, que falhou no tratamento clínico. Qual o principal requisito adicional para a indicação de cirurgia bariátrica nessa faixa etária?",
+                        answerOptions: [
+                            { text: "A cirurgia é formalmente contraindicada em menores de 18 anos no Brasil.", rationale: "A cirurgia é permitida entre 16 e 18 anos, sob condições rigorosas.", isCorrect: false },
+                            { text: "Consentimento de ambos os pais ou responsáveis e maturidade esquelética (fechamento epifisário).", rationale: "Maturidade esquelética e o consentimento/avaliação psiquiátrica são os requisitos cruciais para a cirurgia bariátrica em adolescentes.", isCorrect: true },
+                            { text: "IMC $\ge 50$ kg/m$^2$ (Superobesidade) como critério único.", rationale: "O IMC é mais baixo para adolescentes (variável), e a gravidade das comorbidades é a chave.", isCorrect: false },
+                            { text: "Apenas a presença de DM2 e pseudo-tumor cerebral é suficiente para a indicação.", rationale: "A maturação psicológica e esquelética são cruciais para a cirurgia nesta idade.", isCorrect: false },
+                            { text: "Deve ser feita apenas Gastrectomia Vertical, pois o Bypass é muito restritivo nutricionalmente para a adolescência.", rationale: "O Bypass Gástrico é frequentemente o preferido pelo efeito metabólico, e o Sleeve é uma opção. A escolha depende do caso.", isCorrect: false }
+                        ],
+                        explanation: "A cirurgia bariátrica em adolescentes é indicada em casos de obesidade grave com comorbidades e requer, além dos critérios padrão, a comprovação da maturidade esquelética e o envolvimento e consentimento dos responsáveis, além de avaliação psiquiátrica rigorosa."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 5 - Técnicas Cirúrgicas",
+                anchor: "topico-5",
+                summary: [
+                    "O Bypass Gástrico em Y-de-Roux (BGYR) é a cirurgia padrão-ouro, com componente restritivo e disabsortivo. Cria uma pequena bolsa gástrica e desvia o trânsito (alça alimentar e alça biliopancreática). Efeito metabólico forte (Incretinas).",
+                    "A Gastrectomia Vertical (GV/Sleeve) é primariamente restritiva, removendo cerca de $80\%$ do estômago (o fundo, que produz Grelina). Não tem desvio intestinal e tem menor risco nutricional a longo prazo (comparado ao BGYR).",
+                    "O BGYR é preferido para pacientes com DRGE grave pré-operatória e DM2 (pelo efeito metabólico superior).",
+                    "O Sleeve é preferido para pacientes com alto risco cirúrgico ou que precisam usar AINEs futuramente (apesar do risco de DRGE de novo), e tem menor risco de hérnia interna."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 5.1: Comparativo das Principais Técnicas Bariátricas",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Característica</th>
+                                    <th class="border p-2 text-left">Bypass Gástrico em Y-de-Roux (BGYR)</th>
+                                    <th class="border p-2 text-left">Gastrectomia Vertical (Sleeve)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Mecanismo</td><td class="border p-2">Restrição e Disabsorção.</td><td class="border p-2">Restrição (Volume Gástrico).</td></tr>
+                                <tr><td class="border p-2 font-medium">Efeito Metabólico (DM2)</td><td class="border p-2 font-bold bg-green-50">Alto (Efeito Incretínico).</td><td class="border p-2">Moderado a Alto.</td></tr>
+                                <tr><td class="border p-2 font-medium">Risco Nutricional</td><td class="border p-2 font-bold bg-red-50">Maior (Desvio Intestinal).</td><td class="border p-2">Menor.</td></tr>
+                                <tr><td class="border p-2 font-medium">Risco de DRGE (Novo ou Piora)</td><td class="border p-2">Baixo (Tratamento para DRGE).</td><td class="border p-2 font-bold bg-red-50">Maior (Devido à alta pressão gástrica).</td></tr>
+                                <tr><td class="border p-2 font-medium">Risco de Úlcera Marginal</td><td class="border p-2 font-bold bg-red-50">Presente (na anastomose gastrojejunal).</td><td class="border p-2">Ausente.</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 33, type: "FIXAÇÃO", competence: "Mecanismo do BGYR", difficulty: "Fácil", anchor: "Ref: Tópico 5",
+                        question: "O Bypass Gástrico em Y-de-Roux (BGYR) atua principalmente através de quais dois mecanismos de perda de peso?",
+                        answerOptions: [
+                            { text: "Restrição gástrica e aumento da absorção intestinal.", rationale: "O BGYR causa disabsorção, não aumento da absorção.", isCorrect: false },
+                            { text: "Inibição da lipase e aumento da motilidade gástrica.", rationale: "Mecanismos farmacológicos ou de outras cirurgias.", isCorrect: false },
+                            { text: "Restrição da ingestão alimentar (bolsa gástrica pequena) e Desvio/Má Absorção parcial de nutrientes.", rationale: "O BGYR é uma técnica mista, combinando o componente restritivo com o disabsortivo.", isCorrect: true },
+                            { text: "Apenas o desvio intestinal, sem componente restritivo.", rationale: "A criação da bolsa gástrica é um forte componente restritivo.", isCorrect: false },
+                            { text: "Remoção do fundo gástrico e exclusão do intestino delgado distal.", rationale: "Isto descreve a Gastrectomia Vertical + algum desvio, mas o BGYR desvia o jejuno proximal.", isCorrect: false }
+                        ],
+                        explanation: "O BGYR é uma técnica mista, combinando a restrição da ingestão através da bolsa gástrica com a má absorção parcial devido ao desvio do trânsito intestinal."
+                    },
+                    {
+                        id: 34, type: "RESIDÊNCIA", competence: "Vantagens Metabólicas", difficulty: "Médio", anchor: "Ref: Tópico 5",
+                        question: "A superioridade do Bypass Gástrico (BGYR) sobre a Gastrectomia Vertical (Sleeve) na remissão do Diabetes Mellitus Tipo 2 (DM2) é atribuída principalmente a qual efeito hormonal?",
+                        answerOptions: [
+                            { text: "Maior remoção de células produtoras de Grelina.", rationale: "O Sleeve (GV) remove mais Grelina, mas o efeito metabólico superior é do BGYR.", isCorrect: false },
+                            { text: "Maior produção de Ácido Clorídrico na bolsa gástrica.", rationale: "A bolsa gástrica é pequena e produz menos ácido, não sendo o mecanismo metabólico.", isCorrect: false },
+                            { text: "Chegada precoce de alimento não digerido ao intestino distal (íleo), potencializando a liberação de incretinas (GLP-1 e PYY).", rationale: "O desvio acelera o contato do alimento com o íleo, onde são liberadas as incretinas (GLP-1), que causam o forte efeito anti-diabético.", isCorrect: true },
+                            { text: "Maior disabsorção de carboidratos complexos.", rationale: "A disabsorção é leve; o efeito hormonal é o principal.", isCorrect: false },
+                            { text: "Menor risco de úlcera marginal.", rationale: "O BGYR tem risco de úlcera marginal, e este não é um efeito metabólico.", isCorrect: false }
+                        ],
+                        explanation: "O BGYR promove o 'efeito incretínico' através da rápida entrega de nutrientes ao intestino distal, estimulando a liberação de GLP-1 e PYY, que melhoram a secreção de insulina e a sensibilidade periférica."
+                    },
+                    {
+                        id: 35, type: "FIXAÇÃO", competence: "Mecanismo do Sleeve", difficulty: "Fácil", anchor: "Ref: Tópico 5",
+                        question: "Qual parte do estômago é removida durante a Gastrectomia Vertical (Sleeve) e qual o principal efeito hormonal resultante?",
+                        answerOptions: [
+                            { text: "O Antro Gástrico, resultando em diminuição da Colecistocinina (CCK).", rationale: "O Antro é preservado, e a CCK é intestinal.", isCorrect: false },
+                            { text: "O Fundo Gástrico (e corpo), resultando em diminuição dos níveis de Grelina.", rationale: "A remoção do fundo, o principal sítio de produção de Grelina, é a chave para a diminuição do apetite no Sleeve.", isCorrect: true },
+                            { text: "O Piloro, resultando em aumento do esvaziamento gástrico.", rationale: "O Piloro é preservado para evitar o *dumping*.", isCorrect: false },
+                            { text: "O Duodeno, resultando em má absorção intensa.", rationale: "O Duodeno não é removido, apenas o estômago.", isCorrect: false },
+                            { text: "O Esôfago distal e o Junção Esôfago-Gástrica (JEG).", rationale: "Isto resultaria em esofagectomia.", isCorrect: false }
+                        ],
+                        explanation: "O Sleeve remove o fundo e grande parte do corpo gástrico, resultando em restrição volumétrica e diminuição da produção de Grelina, o hormônio estimulador do apetite."
+                    },
+                    {
+                        id: 36, type: "RESIDÊNCIA", competence: "Escolha da Técnica", difficulty: "Médio", anchor: "Ref: Tópico 5",
+                        question: "Um paciente obeso (IMC $36$ kg/m$^2$) apresenta Doença do Refluxo Gastroesofágico (DRGE) grave, documentada por esofagite erosiva grau C. Qual técnica cirúrgica bariátrica é a MAIS indicada, e qual a contraindicação relativa?",
+                        answerOptions: [
+                            { text: "Gastrectomia Vertical (Sleeve), pois a recuperação é mais rápida. O BGYR é contraindicado.", rationale: "O Sleeve é contraindicado para DRGE grave, pois pode piorá-la.", isCorrect: false },
+                            { text: "Bypass Gástrico em Y-de-Roux (BGYR), pois esta técnica atua como um excelente procedimento antirreflexo. O Sleeve é a contraindicação relativa.", rationale: "O BGYR é o tratamento de escolha para pacientes com DRGE pré-operatória, sendo um excelente tratamento antirreflexo.", isCorrect: true },
+                            { text: "Bypass Gástrico de Uma Anastomose (OAGB) para maior perda de peso.", rationale: "O OAGB (Mini-Bypass) é controverso na DRGE devido ao risco de refluxo biliar.", isCorrect: false },
+                            { text: "Biliopancreatic Diversion com Switch Duodenal (BPD-DS) devido ao efeito metabólico.", rationale: "O BPD-DS é muito complexo e não é a primeira escolha para o tratamento da DRGE.", isCorrect: false },
+                            { text: "Cirurgia de Nissen (fundoplicatura) isolada, sem componente bariátrico.", rationale: "A fundoplicatura não trata a obesidade, que é o problema de base.", isCorrect: false }
+                        ],
+                        explanation: "O Bypass Gástrico é preferido em pacientes com DRGE pré-operatória, pois a exclusão do estômago distal e a pequena bolsa gástrica funcionam como uma barreira antirreflexo eficaz. A Gastrectomia Vertical é relativamente contraindicada, pois pode induzir ou piorar o refluxo."
+                    },
+                    {
+                        id: 37, type: "FIXAÇÃO", competence: "Vantagem do Sleeve", difficulty: "Fácil", anchor: "Ref: Tópico 5",
+                        question: "Uma das principais vantagens da Gastrectomia Vertical (Sleeve) em comparação ao Bypass Gástrico é:",
+                        answerOptions: [
+                            { text: "A ausência de necessidade de suplementação vitamínica.", rationale: "Ambas exigem suplementação vitalícia.", isCorrect: false },
+                            { text: "O alto risco de Síndrome de Dumping.", rationale: "A Síndrome de Dumping é mais comum no BGYR.", isCorrect: false },
+                            { text: "A preservação da anatomia do trato intestinal e a ausência de anastomoses intestinais.", rationale: "A ausência de anastomose intestinal resulta em menor risco de hérnia interna, obstrução intestinal e úlcera marginal.", isCorrect: true },
+                            { text: "O melhor resultado em termos de remissão do DM2.", rationale: "O BGYR é considerado superior para remissão do DM2.", isCorrect: false },
+                            { text: "O risco zero de fístula ou vazamento.", rationale: "O Sleeve tem risco de fístula na linha de grampeamento.", isCorrect: false }
+                        ],
+                        explanation: "A Gastrectomia Vertical é uma cirurgia puramente gástrica (restritiva) que não altera o trânsito intestinal e, portanto, não cria riscos de hérnia interna ou úlcera marginal, além de ter menor risco de complicações nutricionais a longo prazo."
+                    },
+                    {
+                        id: 38, type: "RESIDÊNCIA", competence: "Complicações Tardias (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 5/7",
+                        question: "Qual complicação tardia é exclusiva do Bypass Gástrico (BGYR) e exige vigilância máxima devido ao alto risco de necrose intestinal por estrangulamento?",
+                        answerOptions: [
+                            { text: "Fístula da linha de grampeamento.", rationale: "É uma complicação precoce do Sleeve (GV).", isCorrect: false },
+                            { text: "Hérnia Incisional.", rationale: "Comum em qualquer cirurgia abdominal.", isCorrect: false },
+                            { text: "Úlcera marginal na anastomose gastrojejunal.", rationale: "É exclusiva do BGYR, mas não causa necrose intestinal por estrangulamento.", isCorrect: false },
+                            { text: "Hérnia Interna (através dos defeitos mesentéricos criados pelas alças).", rationale: "Ocorre nos espaços mesentéricos criados pelas anastomoses no BGYR, podendo levar ao estrangulamento intestinal e necrose. É uma emergência cirúrgica.", isCorrect: true },
+                            { text: "Estenose do piloro.", rationale: "O piloro é preservado no BGYR; a estenose mais comum é na anastomose gastrojejunal.", isCorrect: false }
+                        ],
+                        explanation: "A Hérnia Interna é uma complicação tardia grave, quase exclusiva do Bypass Gástrico, causada pela migração de alças intestinais através dos defeitos mesentéricos (principalmente no jejunojejunal e no espaço de Petersen), levando à obstrução de alça fechada e necrose."
+                    },
+                    {
+                        id: 39, type: "FIXAÇÃO", competence: "Risco de Dumping", difficulty: "Médio", anchor: "Ref: Tópico 5",
+                        question: "A Síndrome de Dumping, caracterizada por sintomas vasomotores e gastrointestinais após a ingestão de açúcares, é mais comum na técnica de:",
+                        answerOptions: [
+                            { text: "Balão Intragástrico.", rationale: "Não causa dumping, pois a anatomia não é alterada.", isCorrect: false },
+                            { text: "Gastrectomia Vertical (Sleeve).", rationale: "Pode ocorrer, mas é menos comum, pois o piloro é preservado.", isCorrect: false },
+                            { text: "Bypass Gástrico em Y-de-Roux (BGYR).", rationale: "A exclusão do piloro e a rápida chegada de alimento hiperosmolar ao jejuno (onde o alimento é despejado) causam a Síndrome de Dumping.", isCorrect: true },
+                            { text: "Biliopancreatic Diversion (BPD).", rationale: "Também causa, mas o BGYR é mais comum e é a cirurgia padrão-ouro.", isCorrect: false },
+                            { text: "Cirurgia de Refluxo (Fundoplicatura).", rationale: "Não tem efeito sobre o esvaziamento gástrico desta forma.", isCorrect: false }
+                        ],
+                        explanation: "A ausência do piloro para regular o esvaziamento gástrico, combinada com a bolsa gástrica pequena no BGYR, permite que o alimento hiperosmolar atinja o intestino rapidamente, desencadeando o Dumping (precoce e tardio)."
+                    },
+                    {
+                        id: 40, type: "RESIDÊNCIA", competence: "Evolução do Sleeve (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 5",
+                        question: "O principal risco de falha (regain de peso) do Sleeve (Gastrectomia Vertical) a longo prazo está relacionado a:",
+                        answerOptions: [
+                            { text: "Aumento da produção de Grellina pelo fundo gástrico remanescente.", rationale: "O fundo é o principal sítio de remoção; o regain não é primariamente hormonal neste caso.", isCorrect: false },
+                            { text: "Dilatação da 'neobolsa' gástrica (Sleeve Remanescente) ao longo do tempo.", rationale: "A dilatação do Sleeve gástrico remanescente leva à perda do componente restritivo e, consequentemente, ao regain de peso. É a principal causa de falha tardia.", isCorrect: true },
+                            { text: "Aumento da absorção de gordura no intestino grosso.", rationale: "O Sleeve não altera o trânsito intestinal.", isCorrect: false },
+                            { text: "Má absorção de proteínas e vitaminas.", rationale: "Isto é uma complicação nutricional, não a causa primária do regain.", isCorrect: false },
+                            { text: "Desenvolvimento de úlcera marginal.", rationale: "Úlcera marginal não ocorre no Sleeve.", isCorrect: false }
+                        ],
+                        explanation: "O Sleeve é uma cirurgia puramente restritiva. A principal razão para o regain de peso a longo prazo é a dilatação do tubo gástrico ('Sleeve'), o que exige conversão para Bypass ou re-Sleeve em casos selecionados."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 6 - Cuidados Perioperatórios",
+                anchor: "topico-6",
+                summary: [
+                    "A fase pré-operatória requer avaliação multidisciplinar completa (cardiológica, pulmonar, endócrina, nutricional, psicológica/psiquiátrica) para otimizar comorbidades e garantir a adesão.",
+                    "A dieta pré-operatória de baixa caloria e carboidrato (LCC) é obrigatória para promover a redução do volume hepático (hepatomegalia), facilitando o acesso laparoscópico e diminuindo o risco cirúrgico.",
+                    "Profilaxia de Tromboembolismo Venoso (TEV) é essencial: heparina de baixo peso molecular (HBPM) e dispositivos de compressão pneumática intermitente (CPI).",
+                    "A suplementação vitamínica e mineral é obrigatória e deve ser iniciada no PO imediato, sendo vitalícia, especialmente para BGYR (ferro, B12, cálcio, D)."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 6.1: Cuidados Essenciais no Período Perioperatório",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Fase</th>
+                                    <th class="border p-2 text-left">Intervenção Chave</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Pré-Operatório</td><td class="border p-2">Dieta LCC (Redução Hepática), Otimização de Comorbidades, Avaliação Multidisciplinar (Psicólogo/Psiquiatra, Nutricionista, Cardiologista).</td></tr>
+                                <tr><td class="border p-2 font-medium">Intraoperatório</td><td class="border p-2">Posicionamento Adequado (Prevenção de Lesões de Plexo), Profilaxia de TEV (HBPM + CPI), Técnica Cirúrgica Limpa (Prevenção de Fístula).</td></tr>
+                                <tr><td class="border p-2 font-medium">Pós-Operatório Imediato</td><td class="border p-2">Teste de Vazamento (quando indicado), Manejo da Dor, Deambulação Precoce (Prevenção de TEV), Progressão Dietética (Líquida-Pastosa-Sólida).</td></tr>
+                                <tr><td class="border p-2 font-medium">Pós-Operatório Tardio</td><td class="border p-2">Suplementação Vitamínica e Mineral Vitalícia, Acompanhamento Multidisciplinar Contínuo.</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 41, type: "FIXAÇÃO", competence: "Pré-Operatório", difficulty: "Fácil", anchor: "Ref: Tópico 6",
+                        question: "Qual o principal objetivo da dieta de baixíssimas calorias (LCC) no período pré-operatório da cirurgia bariátrica?",
+                        answerOptions: [
+                            { text: "Perder $10\%$ do peso corporal total para reduzir o IMC.", rationale: "A perda de peso é um efeito, mas não o principal objetivo.", isCorrect: false },
+                            { text: "Diminuir o volume do fígado (hepatomegalia) para facilitar o acesso laparoscópico e reduzir o risco de lesão.", rationale: "A redução do volume hepático pela depleção de glicogênio e gordura facilita a cirurgia, sendo o objetivo primário.", isCorrect: true },
+                            { text: "Apenas testar a disciplina do paciente.", rationale: "O objetivo é clínico/técnico.", isCorrect: false },
+                            { text: "Prevenir a síndrome de realimentação no pós-operatório.", rationale: "A síndrome de realimentação ocorre em desnutridos graves, o oposto de obesos.", isCorrect: false },
+                            { text: "Reduzir o risco de úlcera marginal.", rationale: "Não há úlcera marginal pré-operatória.", isCorrect: false }
+                        ],
+                        explanation: "A dieta de LCC é fundamental para reduzir o esteatose e a hepatomegalia, facilitando a exposição cirúrgica durante a laparoscopia e melhorando a segurança do procedimento."
+                    },
+                    {
+                        id: 42, type: "RESIDÊNCIA", competence: "Profilaxia de TEV", difficulty: "Médio", anchor: "Ref: Tópico 6",
+                        question: "Um paciente obeso (IMC $46$ kg/m$^2$) será submetido a Bypass Gástrico. Devido ao seu alto risco de tromboembolismo venoso (TEV), qual a estratégia de profilaxia mais adequada no intraoperatório e pós-operatório (PO)?",
+                        answerOptions: [
+                            { text: "Apenas deambulação precoce no PO.", rationale: "Insuficiente para pacientes de alto risco.", isCorrect: false },
+                            { text: "Uso de Dispositivos de Compressão Pneumática Intermitente (CPI) e heparina de baixo peso molecular (HBPM) em doses profiláticas estendidas no PO.", rationale: "A combinação de CPI (mecânica) e HBPM (farmacológica) é o padrão-ouro para alto risco, com doses estendidas frequentemente indicadas.", isCorrect: true },
+                            { text: "Apenas CPI no intraoperatório, sem uso de anticoagulantes.", rationale: "O uso de anticoagulantes (HBPM) é obrigatório.", isCorrect: false },
+                            { text: "Apenas Meias de Compressão Elástica (MCE), sem CPI ou HBPM.", rationale: "MCE são menos eficazes que a CPI e a HBPM é essencial.", isCorrect: false },
+                            { text: "HBPM em dose terapêutica (e não profilática) e CPI.", rationale: "A dose terapêutica só é usada se houver TEV estabelecido. A dose é profilática.", isCorrect: false }
+                        ],
+                        explanation: "O paciente bariátrico é de alto risco para TEV (principalmente embolia pulmonar) devido à obesidade e ao tempo cirúrgico. A profilaxia é obrigatória e deve ser multimodal: CPI no intra/PO e HBPM por, tipicamente, 10 a 14 dias no PO."
+                    },
+                    {
+                        id: 43, type: "FIXAÇÃO", competence: "Complicações Precoces", difficulty: "Fácil", anchor: "Ref: Tópico 6/7",
+                        question: "A febre, taquicardia desproporcional à dor e dor abdominal desproporcional nos primeiros 7 dias de pós-operatório de BGYR são sinais de alerta clássicos para qual complicação grave?",
+                        answerOptions: [
+                            { text: "Síndrome de Dumping.", rationale: "O Dumping é tardio (dias/semanas) e sem febre ou taquicardia.", isCorrect: false },
+                            { text: "Fístula ou Vazamento da Linha de Grampeamento (Anastomose).", rationale: "Estes sinais (Tripla A: Abdomen/Dor, Agitação/Taquicardia, Alerta/Febre/Leucocitose) indicam peritonite por vazamento anastomótico, a complicação mais temida.", isCorrect: true },
+                            { text: "Infecção de sítio cirúrgico superficial.", rationale: "Causa febre e dor, mas a taquicardia desproporcional é mais sugestiva de sepse.", isCorrect: false },
+                            { text: "Hérnia interna.", rationale: "A hérnia interna é uma complicação tardia.", isCorrect: false },
+                            { text: "Sangramento digestivo alto.", rationale: "Causa hipotensão e hematêmese/melena, não febre e taquicardia desproporcional.", isCorrect: false }
+                        ],
+                        explanation: "A taquicardia persistente e desproporcional (muitas vezes o primeiro sinal) é o indicador mais sensível de vazamento anastomótico (fístula), que é a principal causa de mortalidade precoce."
+                    },
+                    {
+                        id: 44, type: "RESIDÊNCIA", competence: "Manejo da Dor", difficulty: "Médio", anchor: "Ref: Tópico 6",
+                        question: "No manejo da dor pós-operatória de cirurgia bariátrica, qual classe de analgésicos deve ser evitada no pós-operatório imediato e tardio, especialmente em pacientes submetidos ao Bypass Gástrico, e por quê?",
+                        answerOptions: [
+                            { text: "Opióides (ex: Morfina), devido ao risco de constipação.", rationale: "Opióides são usados, mas exigem cautela. Não são a classe a ser evitada.", isCorrect: false },
+                            { text: "Analgésicos anti-inflamatórios não esteroides (AINEs - ex: Cetoprofeno, Diclofenaco), devido ao alto risco de úlcera marginal e sangramento.", rationale: "Os AINEs são estritamente contraindicados para a vida toda após o BGYR devido ao risco de úlcera marginal (anastomótica) e sangramento. Devem ser evitados no PO de Sleeve pelo risco de sangramento/fístula.", isCorrect: true },
+                            { text: "Paracetamol (Acetaminofeno), devido ao risco de hepatotoxicidade.", rationale: "O Paracetamol é o analgésico de primeira linha e seguro.", isCorrect: false },
+                            { text: "Inibidores da Cox-2 seletivos (ex: Celecoxibe), pois não são eficazes.", rationale: "Os inibidores da Cox-2 são menos arriscados, mas ainda são AINEs e não são a primeira linha.", isCorrect: false },
+                            { text: "Corticosteroides (ex: Dexametasona), devido ao risco de hiperglicemia.", rationale: "Usados esporadicamente no intraoperatório (antiemético), mas não são a classe a ser evitada rotineiramente.", isCorrect: false }
+                        ],
+                        explanation: "Os AINEs estão associados a um risco significativo de causar úlcera marginal na anastomose gastrojejunal do BGYR, e também podem causar sangramento e prejudicar a cicatrização no Sleeve."
+                    },
+                    {
+                        id: 45, type: "FIXAÇÃO", competence: "Suplementação", difficulty: "Fácil", anchor: "Ref: Tópico 6",
+                        question: "Para pacientes submetidos ao Bypass Gástrico (BGYR), o déficit de qual nutriente é o mais comum, principalmente devido ao desvio do duodeno e jejuno proximal, e requer suplementação vitalícia prioritária?",
+                        answerOptions: [
+                            { text: "Vitamina A.", rationale: "Deficiência possível, mas não a mais comum e grave.", isCorrect: false },
+                            { text: "Proteína (por causa da restrição).", rationale: "Deficiência comum, mas não a mais comum pelo desvio.", isCorrect: false },
+                            { text: "Ferro e Vitamina $\text{B}_{12}$.", rationale: "A má absorção do duodeno e a falta de fator intrínseco (secundária à exclusão gástrica) tornam a deficiência de Ferro e $\text{B}_{12}$ a mais comum e grave.", isCorrect: true },
+                            { text: "Vitamina C.", rationale: "Deficiência menos comum.", isCorrect: false },
+                            { text: "Sódio e Potássio.", rationale: "Deficiência de eletrólitos é rara se o paciente estiver hidratado.", isCorrect: false }
+                        ],
+                        explanation: "A má absorção de Ferro e Vitamina $\text{B}_{12}$ é a deficiência nutricional mais prevalente após o Bypass Gástrico, exigindo suplementação vitalícia para prevenir anemia ferropriva e anemia megaloblástica."
+                    },
+                    {
+                        id: 46, type: "RESIDÊNCIA", competence: "Anatomia e Fístula (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 6/7",
+                        question: "No pós-operatório de Gastrectomia Vertical (Sleeve), o ponto mais comum para o desenvolvimento de fístula (vazamento) da linha de grampeamento é:",
+                        answerOptions: [
+                            { text: "A anastomose gastrojejunal.", rationale: "Esta anastomose não existe no Sleeve.", isCorrect: false },
+                            { text: "O fundo gástrico (onde a Grelina é produzida).", rationale: "O fundo é o local com menor pressão e é removido; o vazamento é incomum aqui.", isCorrect: false },
+                            { text: "A incisura angular (junção corpo/antro) ou a junção esôfago-gástrica (JEG).", rationale: "A área de JEG ou no ápice do Sleeve (proximal) é o ponto de maior pressão de grampeamento e o local mais comum de vazamento (fístula).", isCorrect: true },
+                            { text: "O piloro.", rationale: "O piloro é preservado e não é grampeado.", isCorrect: false },
+                            { text: "A anastomose jejunojejunal.", rationale: "Esta anastomose não existe no Sleeve.", isCorrect: false }
+                        ],
+                        explanation: "No Sleeve, o vazamento (fístula) ocorre mais frequentemente na porção mais proximal do grampeamento, na junção esôfago-gástrica ou próximo ao ângulo de His, devido à maior tensão e pressão neste ponto."
+                    },
+                    {
+                        id: 47, type: "FIXAÇÃO", competence: "Prevenção de Fístula", difficulty: "Médio", anchor: "Ref: Tópico 6",
+                        question: "No intraoperatório de Sleeve, qual manobra é essencial para reduzir o risco de torção gástrica e otimizar a formação do tubo gástrico?",
+                        answerOptions: [
+                            { text: "A não utilização de sonda calibradora (bougie).", rationale: "O uso do bougie (sonda calibradora) é essencial para determinar o diâmetro do Sleeve.", isCorrect: false },
+                            { text: "A dissecção e liberação do ligamento esplenocólico e do ligamento gastroesplênico (esplenectomia).", rationale: "A liberação do gastroesplênico permite a mobilização gástrica, mas a esplenectomia não é necessária.", isCorrect: false },
+                            { text: "A dissecção e liberação total do fundo gástrico e a remoção completa do tecido remanescente adjacente ao piloro.", rationale: "A liberação do fundo e a remoção completa do tecido remanescente adjacente ao piloro é o passo técnico crucial.", isCorrect: true },
+                            { text: "A sutura do estômago remanescente após o grampeamento (reforço da linha de sutura).", rationale: "O reforço da linha de sutura é controverso para evitar sangramento, mas não para prevenir torção.", isCorrect: false },
+                            { text: "A realização de uma piloroplastia concomitante.", rationale: "A piloroplastia não é padrão e pode causar Dumping.", isCorrect: false }
+                        ],
+                        explanation: "A dissecção e liberação do fundo gástrico e a remoção completa do tecido remanescente adjacente ao piloro são passos técnicos cruciais para um Sleeve funcional e para evitar torção gástrica, que é uma complicação rara, mas grave."
+                    },
+                    {
+                        id: 48, type: "RESIDÊNCIA", competence: "Avaliação Nutricional (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 6",
+                        question: "No pré-operatório, a avaliação nutricional detecta deficiência de vitamina $\text{B}_{1}$ (Tiamina). Qual o risco mais grave associado à cirurgia bariátrica em pacientes com deficiência de Tiamina não corrigida?",
+                        answerOptions: [
+                            { text: "Anemia Ferropriva (Microcítica).", rationale: "Causada por deficiência de Ferro.", isCorrect: false },
+                            { text: "Osteoporose e fraturas.", rationale: "Causadas por deficiência de Cálcio e Vitamina D.", isCorrect: false },
+                            { text: "Encefalopatia de Wernicke (EW) ou Síndrome de Korsakoff.", rationale: "A Tiamina (Vitamina $\text{B}_{1}$) é essencial para o metabolismo neuronal; a deficiência pode levar à EW (oftalmoplegia, ataxia, confusão) no PO imediato, especialmente em casos de vômitos persistentes.", isCorrect: true },
+                            { text: "Cegueira noturna.", rationale: "Causada por deficiência de Vitamina A.", isCorrect: false },
+                            { text: "Polineuropatia periférica isolada.", rationale: "Deficiência comum, mas o risco de EW é mais agudo e grave.", isCorrect: false }
+                        ],
+                        explanation: "A deficiência de Tiamina, se não corrigida ou se exacerbada por vômitos no PO, pode levar à Encefalopatia de Wernicke, uma emergência neurológica que exige tratamento imediato com reposição intravenosa de Tiamina."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 7 - Complicações",
+                anchor: "topico-7",
+                summary: [
+                    "Complicações Precoces (Primeiras Semanas): Fístula/Vazamento Anastomótico (Tripla A), Hemorragia (Sítio cirúrgico ou Anastomose), TEP/TEV, Obstrução Intestinal Precoce (Hérnia, Torsão, Coágulo).",
+                    "A Fístula é a mais grave: Manejo inclui estabilização, jejum, drenagem percutânea/endoscópica e, em casos refratários, reoperação.",
+                    "Complicações Tardias (Meses/Anos): Hérnia Interna (Emergência do BGYR), Úlcera Marginal (BGYR), Deficiências Nutricionais (BGYR), Síndrome de Dumping, Regain de Peso (Sleeve e BGYR).",
+                    "A Hérnia Interna (BGYR) manifesta-se com dor abdominal intermitente e exige cirurgia de urgência se houver obstrução/estrangulamento."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 7.1: Classificação e Manejo de Complicações Pós-Bariátricas",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Complicação</th>
+                                    <th class="border p-2 text-left">Fase Típica</th>
+                                    <th class="border p-2 text-left">Conduta Inicial Padrão</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Fístula/Vazamento</td><td class="border p-2">Precoce (D1-D7)</td><td class="border p-2">Estabilização, Jejum, Drenagem (Percutânea/Endoscópica).</td></tr>
+                                <tr><td class="border p-2 font-medium">Hemorragia</td><td class="border p-2">Precoce (D1-D3)</td><td class="border p-2">Estabilização, EDA (Endoscopia Digestiva Alta) para hemostasia.</td></tr>
+                                <tr><td class="border p-2 font-medium">Hérnia Interna</td><td class="border p-2">Tardia (1-3 Anos)</td><td class="border p-2">Laparoscopia Exploradora de Urgência.</td></tr>
+                                <tr><td class="border p-2 font-medium">Úlcera Marginal (BGYR)</td><td class="border p-2">Tardia (3 Meses+)</td><td class="border p-2">Inibidores de Bomba de Prótons (IBP) em dose alta, Evitar AINEs/Tabagismo.</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 49, type: "FIXAÇÃO", competence: "Fístula/Vazamento", difficulty: "Fácil", anchor: "Ref: Tópico 7",
+                        question: "No manejo de uma fístula (vazamento) anastomótica precoce, qual é a pedra angular do tratamento inicial após a estabilização hemodinâmica?",
+                        answerOptions: [
+                            { text: "Reoperação imediata para fechamento primário.", rationale: "A reoperação é reservada para casos graves ou refratários; o manejo inicial é menos invasivo.", isCorrect: false },
+                            { text: "Instalação de drenagem percutânea e Endoscopia para colocação de prótese ou clipes.", rationale: "O tratamento não cirúrgico (jejum, drenagem, tratamento endoscópico) é a primeira linha em pacientes estáveis.", isCorrect: true },
+                            { text: "Dieta via oral livre e antibióticos de amplo espectro.", rationale: "O paciente deve estar em jejum e a dieta via oral é contraindicada.", isCorrect: false },
+                            { text: "Uso de AINEs em dose alta para controlar a inflamação.", rationale: "AINEs são contraindicados pelo risco de sangramento/ulceração.", isCorrect: false },
+                            { text: "Apenas observação, pois a maioria fecha espontaneamente.", rationale: "A fístula exige intervenção, não apenas observação.", isCorrect: false }
+                        ],
+                        explanation: "O tratamento inicial de uma fístula (vazamento) em um paciente estável é a abordagem conservadora/endoscópica: jejum, suporte nutricional (se necessário), drenagem do foco e tratamento endoscópico da fístula."
+                    },
+                    {
+                        id: 50, type: "RESIDÊNCIA", competence: "Hérnia Interna", difficulty: "Difícil", anchor: "Ref: Tópico 7",
+                        question: "Um paciente submetido a BGYR há 2 anos apresenta dor abdominal intermitente, em cólica, geralmente após a alimentação, e não associada à úlcera marginal. O exame físico é normal, mas há um alto índice de suspeita. Qual é a complicação mais provável e qual exame de imagem é mais sensível para o diagnóstico?",
+                        answerOptions: [
+                            { text: "Obstrução intestinal por coágulo. US abdominal.", rationale: "Obstrução por coágulo é precoce. O US não é o exame de escolha.", isCorrect: false },
+                            { text: "Úlcera Marginal. EDA.", rationale: "A úlcera marginal causa dor epigástrica/dorsal. A dor em cólica e intermitente sugere obstrução.", isCorrect: false },
+                            { text: "Estenose Anastomótica. Seriada gastro-duodenal.", rationale: "A estenose é precoce ou subaguda e a dor é persistente, não intermitente.", isCorrect: false },
+                            { text: "Hérnia Interna. Tomografia Computadorizada (TC) de abdômen com contraste oral/EV.", rationale: "A hérnia interna é a principal causa de obstrução intestinal tardia pós-BGYR. A TC é o exame de escolha, buscando o 'sinal do redemoinho' (swirl sign) ou agrupamento das alças.", isCorrect: true },
+                            { text: "Colecistite Aguda. Colangiopancreatografia por Ressonância (CPRM).", rationale: "Não há sinais de colecistite aguda.", isCorrect: false }
+                        ],
+                        explanation: "A Hérnia Interna manifesta-se classicamente com dor intermitente, em cólica, após o Bypass. A TC de abdômen é o exame de escolha e a cirurgia é obrigatória na suspeita clínica ou radiológica."
+                    },
+                    {
+                        id: 51, type: "FIXAÇÃO", competence: "Complicação Tardias", difficulty: "Fácil", anchor: "Ref: Tópico 7",
+                        question: "A Úlcera Marginal (ou Úlcera Anastomótica) é uma complicação específica de qual procedimento bariátrico?",
+                        answerOptions: [
+                            { text: "Gastrectomia Vertical (Sleeve).", rationale: "Não ocorre no Sleeve.", isCorrect: false },
+                            { text: "Bypass Gástrico em Y-de-Roux (BGYR).", rationale: "A úlcera marginal ocorre na anastomose gastrojejunal do BGYR.", isCorrect: true },
+                            { text: "Bandagem Gástrica Ajustável.", rationale: "Não ocorre na Bandagem.", isCorrect: false },
+                            { text: "Gastroplastia Vertical com Bandagem.", rationale: "Não ocorre neste procedimento.", isCorrect: false },
+                            { text: "Gastrectomia Subtotal.", rationale: "Ocorre, mas não é a complicação mais comum após a bariátrica.", isCorrect: false }
+                        ],
+                        explanation: "A Úlcera Marginal (anastomótica) ocorre apenas onde há uma anastomose entre o estômago e o jejuno, o que é o caso do BGYR."
+                    },
+                    {
+                        id: 52, type: "RESIDÊNCIA", competence: "Manejo da Úlcera Marginal", difficulty: "Médio", anchor: "Ref: Tópico 7",
+                        question: "Qual fator de risco é o MAIS importante na etiologia da Úlcera Marginal pós-BGYR e exige a cessação imediata após o diagnóstico?",
+                        answerOptions: [
+                            { text: "Ingestão de líquidos durante as refeições.", rationale: "Causa Dumping, não úlcera.", isCorrect: false },
+                            { text: "Uso crônico de AINEs e Tabagismo.", rationale: "O tabagismo e o uso de AINEs são os dois principais fatores de risco, devendo ser suspensos imediatamente.", isCorrect: true },
+                            { text: "Deficiência de Vitamina $\text{B}_{12}$.", rationale: "Causa anemia, não úlcera.", isCorrect: false },
+                            { text: "Refluxo Gastroesofágico (DRGE).", rationale: "O BGYR corrige a DRGE, sendo este um fator protetor.", isCorrect: false },
+                            { text: "Regain de Peso (retorno ao peso original).", rationale: "É uma complicação tardia, mas não a causa principal da úlcera.", isCorrect: false }
+                        ],
+                        explanation: "O tabagismo e o uso de anti-inflamatórios não esteroides (AINEs) são os fatores mais importantes que causam Úlcera Marginal, exigindo IBP em dose alta e cessação imediata de ambos."
+                    },
+                    {
+                        id: 53, type: "FIXAÇÃO", competence: "Deficiências Nutricionais", difficulty: "Fácil", anchor: "Ref: Tópico 7",
+                        question: "A deficiência de Ácido Fólico (Vitamina $\text{B}_{9}$) e Tiamina ($\text{B}_{1}$) está mais associada a qual complicação neurológica grave?",
+                        answerOptions: [
+                            { text: "Osteomalácia.", rationale: "Deficiência de Vitamina D/Cálcio.", isCorrect: false },
+                            { text: "Cegueira noturna.", rationale: "Deficiência de Vitamina A.", isCorrect: false },
+                            { text: "Anemia perniciosa.", rationale: "Deficiência de Vitamina $\text{B}_{12}$.", isCorrect: false },
+                            { text: "Neuropatia periférica e/ou Encefalopatia de Wernicke.", rationale: "A deficiência de Tiamina e Ácido Fólico causa problemas neurológicos graves, sendo a Encefalopatia de Wernicke a mais aguda e grave.", isCorrect: true },
+                            { text: "Cirrose hepática.", rationale: "Causada por esteato-hepatite.", isCorrect: false }
+                        ],
+                        explanation: "A deficiência de Tiamina (Vitamina $\text{B}_{1}$) é o principal fator de risco para a Encefalopatia de Wernicke, especialmente em pacientes com vômitos pós-operatórios persistentes."
+                    },
+                    {
+                        id: 54, type: "RESIDÊNCIA", competence: "Diagnóstico de Hemorragia", difficulty: "Médio", anchor: "Ref: Tópico 7",
+                        question: "No pós-operatório imediato de BGYR, o sangramento digestivo pode ser do sítio anastomótico ou da linha de grampeamento gástrico. Qual conduta deve ser a primeira linha em um paciente hemodinamicamente estável com melena e queda de hemoglobina?",
+                        answerOptions: [
+                            { text: "Laparotomia exploradora imediata para ligadura do vaso.", rationale: "A cirurgia é a última opção em estáveis.", isCorrect: false },
+                            { text: "Transfusão de concentrado de hemácias e arteriografia com embolização.", rationale: "A arteriografia é para sangramento arterial sem controle endoscópico; a EDA é a primeira linha.", isCorrect: false },
+                            { text: "Endoscopia Digestiva Alta (EDA) para localizar e tratar endoscopicamente o sangramento.", rationale: "A EDA é o procedimento diagnóstico e terapêutico de escolha para sangramento digestivo alto (SDA) pós-bariátrica.", isCorrect: true },
+                            { text: "Aguarda-se a resolução espontânea com IBP em dose alta.", rationale: "O sangramento ativo exige intervenção, não apenas observação.", isCorrect: false },
+                            { text: "Início de HBPM em dose terapêutica.", rationale: "A HBPM só agrava o sangramento.", isCorrect: false }
+                        ],
+                        explanation: "A Endoscopia Digestiva Alta (EDA) deve ser a primeira linha de investigação e tratamento em pacientes estáveis, pois permite a visualização do sítio de sangramento e a realização de hemostasia (ex: injeção, clipagem)."
+                    },
+                    {
+                        id: 55, type: "FIXAÇÃO", competence: "Regain de Peso", difficulty: "Fácil", anchor: "Ref: Tópico 7",
+                        question: "O reganho de peso (regain) é a complicação tardia mais comum. Qual é a principal causa do regain de peso em ambas as cirurgias (Sleeve e BGYR)?",
+                        answerOptions: [
+                            { text: "Falha do tratamento clínico.", rationale: "O regain é a falha do tratamento cirúrgico a longo prazo.", isCorrect: false },
+                            { text: "Má adesão do paciente à dieta e mudanças comportamentais.", rationale: "A não adesão ao regime dietético e ao exercício é o fator causal mais importante e comum para o regain de peso.", isCorrect: true },
+                            { text: "Complicações nutricionais.", rationale: "As complicações nutricionais não causam regain de peso.", isCorrect: false },
+                            { text: "Obstrução intestinal.", rationale: "Complicação cirúrgica que não causa regain.", isCorrect: false },
+                            { text: "Estenose anastomótica.", rationale: "Complicação que dificulta a ingestão, levando à *perda* de peso.", isCorrect: false }
+                        ],
+                        explanation: "Embora fatores técnicos (dilatação do Sleeve, estoma largo no BGYR) contribuam, a principal causa do regain de peso é a má adesão do paciente ao programa de acompanhamento, dieta e exercícios."
+                    },
+                    {
+                        id: 56, type: "RESIDÊNCIA", competence: "Complicação Precoce (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 7",
+                        question: "No Bypass Gástrico, a obstrução intestinal precoce (primeiras semanas) é, na maioria das vezes, causada por:",
+                        answerOptions: [
+                            { text: "Hérnia Interna (Defeito de Petersen).", rationale: "Complicação Tardia.", isCorrect: false },
+                            { text: "Intussuscepção da alça alimentar.", rationale: "Complicação muito rara.", isCorrect: false },
+                            { text: "Obstrução da anastomose jejunojejunal por edema ou coágulo sanguíneo.", rationale: "O edema ou coágulo/hematoma na anastomose jejunojejunal (JJ) ou na anastomose gastrojejunal (GJ) é a causa mais comum de obstrução no PO imediato.", isCorrect: true },
+                            { text: "Estenose do piloro.", rationale: "O piloro é excluso.", isCorrect: false },
+                            { text: "Úlcera Marginal com estenose.", rationale: "Complicação tardia.", isCorrect: false }
+                        ],
+                        explanation: "A obstrução intestinal no pós-operatório precoce é comumente funcional (por edema/inflamação nas anastomoses) ou causada por coágulos/hematomas que se organizam, principalmente na anastomose jejunojejunal. A Hérnia Interna é a causa tardia."
+                    },
+                ]
+            },
+            {
+                title: "Tópico 8 - Distúrbios Malignos e Outras Causas de Colestase - parte 1",
+                anchor: "topico-8",
+                summary: [
+                    "A obesidade está ligada a maior risco de múltiplos cânceres (endométrio, mama pós-menopausa, colorretal, renal, esofágico - adenocarcinoma).",
+                    "A cirurgia bariátrica (especialmente BGYR) está associada à redução do risco de câncer (principalmente mama e endométrio), mas aumenta o risco de carcinoma de esôfago (se houver DRGE não tratada).",
+                    "A Colestase pode ser causada por Colelitíase/Coledocolitíase (comum), mas também por estenose do ducto biliar, pancreatite ou, raramente, neoplasias.",
+                    "No paciente pós-BGYR, o manejo de distúrbios colestáticos e pancreáticos do estômago/duodeno excluso é desafiador, exigindo acesso por enteroscopia (CPRE assistida) ou ultrassonografia endoscópica (USE)."
+                ],
+                tables: [
+                    {
+                        caption: "Tabela 8.1: Risco de Câncer e Obesidade/Bariátrica",
+                        html: `
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border p-2 text-left">Tipo de Câncer</th>
+                                    <th class="border p-2 text-left">Relação com Obesidade (Risco)</th>
+                                    <th class="border p-2 text-left">Efeito da Cirurgia Bariátrica</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border p-2 font-medium">Endométrio</td><td class="border p-2 font-bold bg-red-50">Aumentado (Fator Hormonal)</td><td class="border p-2 font-bold bg-green-50">Redução significativa</td></tr>
+                                <tr><td class="border p-2 font-medium">Mama (Pós-Menopausa)</td><td class="border p-2 font-bold bg-red-50">Aumentado</td><td class="border p-2 font-bold bg-green-50">Redução significativa</td></tr>
+                                <tr><td class="border p-2 font-medium">Colorretal</td><td class="border p-2 font-bold bg-red-50">Aumentado</td><td class="border p-2">Redução moderada</td></tr>
+                                <tr><td class="border p-2 font-medium">Esôfago (Adenocarcinoma)</td><td class="border p-2 font-bold bg-red-50">Aumentado (Via DRGE/Barrett)</td><td class="border p-2">Risco incerto (Sleeve pode aumentar)</td></tr>
+                            </tbody>
+                        </table>`
+                    }
+                ],
+                questions: [
+                    {
+                        id: 57, type: "FIXAÇÃO", competence: "Obesidade e Câncer", difficulty: "Fácil", anchor: "Ref: Tópico 8",
+                        question: "O mecanismo principal pelo qual a obesidade aumenta o risco de certos cânceres (como o de endométrio e mama pós-menopausa) é:",
+                        answerOptions: [
+                            { text: "Aumento da circulação de Grellina.", rationale: "A Grellina está mais ligada ao apetite.", isCorrect: false },
+                            { text: "Estado de hiperinsulinemia e aumento da produção periférica de estrogênio (via aromatização no tecido adiposo).", rationale: "O aumento de estrogênio e de fatores de crescimento (IGF-1) pelo estado de hiperinsulinemia são os principais mecanismos oncogênicos na obesidade.", isCorrect: true },
+                            { text: "Deficiência crônica de Vitamina $\text{B}_{12}$.", rationale: "Deficiência vitamínica causa anemia, não câncer.", isCorrect: false },
+                            { text: "Supressão do sistema imune pelos AINEs.", rationale: "Os AINEs não estão relacionados à oncogênese por obesidade.", isCorrect: false },
+                            { text: "Aumento da produção de ácido clorídrico.", rationale: "Ligado ao esôfago, mas não aos cânceres hormonais.", isCorrect: false }
+                        ],
+                        explanation: "A hiperinsulinemia e a aromatização de androgênios em estrogênios no tecido adiposo (principalmente em mulheres pós-menopausa) estimulam a proliferação celular, aumentando o risco de cânceres sensíveis a hormônios."
+                    },
+                    {
+                        id: 58, type: "RESIDÊNCIA", competence: "Rastreio Pós-Bariátrica", difficulty: "Médio", anchor: "Ref: Tópico 8",
+                        question: "Uma paciente com 60 anos, pós-BGYR, relata dor em QSD e icterícia. O diagnóstico é Coledocolitíase. Qual método diagnóstico/terapêutico é o mais indicado para a investigação e tratamento, considerando a anatomia alterada?",
+                        answerOptions: [
+                            { text: "Colangiografia Percutânea (PTC) seguida de drenagem.", rationale: "PTC é invasiva e só usada se o acesso endoscópico falhar.", isCorrect: false },
+                            { text: "Colangiopancreatografia Retrógrada Endoscópica (CPRE) por acesso convencional.", rationale: "A CPRE convencional é impossível devido ao estômago e duodeno exclusos.", isCorrect: false },
+                            { text: "Ultrassonografia Endoscópica (USE) e, se positivo, CPRE por enteroscopia (assistida por balão).", rationale: "A USE é excelente para diagnóstico em pacientes bariátricos. A CPRE deve ser realizada por acesso assistido devido à anatomia.", isCorrect: true },
+                            { text: "Cirurgia de Whipple (Pancreaticoduodenectomia).", rationale: "Procedimento radical e inadequado para coledocolitíase simples.", isCorrect: false },
+                            { text: "Esplenectomia e colecistectomia.", rationale: "Não trata a obstrução no colédoco.", isCorrect: false }
+                        ],
+                        explanation: "A USE é altamente precisa para diagnosticar causas de colestase (cálculos, massas) em pacientes bariátricos. O tratamento (CPRE) deve ser realizado por enteroscopia, uma vez que o acesso via estômago/duodeno está impossibilitado pelo Bypass."
+                    },
+                    {
+                        id: 59, type: "FIXAÇÃO", competence: "Efeito do BGYR no Câncer", difficulty: "Fácil", anchor: "Ref: Tópico 8",
+                        question: "Em relação ao risco de câncer, qual é o efeito primário da cirurgia bariátrica na incidência de cânceres relacionados à obesidade?",
+                        answerOptions: [
+                            { text: "Aumento do risco devido à disabsorção de micronutrientes.", rationale: "A cirurgia está associada à redução do risco, não ao aumento.", isCorrect: false },
+                            { text: "Redução do risco de cânceres sensíveis a hormônios (mama, endométrio) e colorretal, devido à perda de peso e melhora metabólica.", rationale: "A perda de peso leva à diminuição da inflamação e dos hormônios (estrogênio, insulina) que promovem o câncer.", isCorrect: true },
+                            { text: "Não há alteração no risco; o benefício é apenas no DM2.", rationale: "Há uma redução de risco bem documentada.", isCorrect: false },
+                            { text: "Aumento do risco de todos os cânceres no trato gastrointestinal.", rationale: "Apenas o adenocarcinoma esofágico (se DRGE) é uma preocupação específica.", isCorrect: false },
+                            { text: "Redução do risco apenas no primeiro ano de PO.", rationale: "O benefício persiste a longo prazo.", isCorrect: false }
+                        ],
+                        explanation: "A perda de peso substancial e a melhora metabólica (diminuição de insulina, IGF-1, estrogênio) após a cirurgia bariátrica levam à redução da incidência de cânceres relacionados à obesidade."
+                    },
+                    {
+                        id: 60, type: "RESIDÊNCIA", competence: "Colestase Pós-Sleeve", difficulty: "Médio", anchor: "Ref: Tópico 8/3",
+                        question: "Um paciente pós-Gastrectomia Vertical (Sleeve) apresenta colestase. A ultrassonografia mostra dilatação das vias biliares intra-hepáticas, mas a vesícula biliar está vazia e sem colelitíase. Qual a causa mais provável, e o que deve ser investigado, considerando a anatomia?",
+                        answerOptions: [
+                            { text: "Obstrução no estômago excluso.", rationale: "O estômago é o tubo principal no Sleeve e o duodeno está acessível.", isCorrect: false },
+                            { text: "Síndrome de Dumping tardia.", rationale: "Não causa dilatação biliar.", isCorrect: false },
+                            { text: "Estenose no ducto biliar comum (colédoco) ou na papila.", rationale: "A obstrução mecânica (estenose, tumor, cálculo migratório) é a principal causa de colestase com dilatação. A CPRE padrão deve ser realizada.", isCorrect: true },
+                            { text: "Hérnia interna.", rationale: "Causa obstrução intestinal, não colestase.", isCorrect: false },
+                            { text: "Úlcera marginal.", rationale: "Não ocorre no Sleeve.", isCorrect: false }
+                        ],
+                        explanation: "A colestase obstrutiva com dilatação em um paciente pós-Sleeve (onde a anatomia do duodeno e papila é mantida) é geralmente causada por coledocolitíase migratória, estenose da papila ou, mais raramente, uma massa periampular. A CPRE padrão deve ser realizada."
+                    },
+                    {
+                        id: 61, type: "FIXAÇÃO", competence: "Risco de Câncer Gástrico", difficulty: "Fácil", anchor: "Ref: Tópico 8",
+                        question: "Qual das duas técnicas bariátricas tem sido associada à dificuldade de rastreio de neoplasias no estômago remanescente (estômago excluso) no futuro?",
+                        answerOptions: [
+                            { text: "Gastrectomia Vertical (Sleeve).", rationale: "O Sleeve mantém a anatomia esôfago-gástrica e permite endoscopia completa.", isCorrect: false },
+                            { text: "Bypass Gástrico em Y-de-Roux (BGYR).", rationale: "O estômago distal e o duodeno ficam excluídos do trânsito e são inacessíveis pela EDA padrão, dificultando o rastreio.", isCorrect: true },
+                            { text: "Bandagem Gástrica.", rationale: "Não altera a anatomia do estômago.", isCorrect: false },
+                            { text: "Balão Intragástrico.", rationale: "Não altera a anatomia do estômago.", isCorrect: false },
+                            { text: "Diverticulectomia Gástrica.", rationale: "Não é uma cirurgia bariátrica padrão.", isCorrect: false }
+                        ],
+                        explanation: "No Bypass Gástrico, o estômago excluso e o duodeno (local comum para câncer e úlceras) tornam-se inacessíveis para a Endoscopia Digestiva Alta (EDA) padrão, o que exige técnicas mais avançadas para rastreio e diagnóstico."
+                    },
+                    {
+                        id: 62, type: "RESIDÊNCIA", competence: "DRGE e Câncer (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 8/5",
+                        question: "Uma paciente obesa que opta pela Gastrectomia Vertical (Sleeve) tem histórico de DRGE de longa data. Qual é o risco oncogênico específico aumentado por essa combinação?",
+                        answerOptions: [
+                            { text: "Aumento do risco de Linfoma Gástrico (MALT).", rationale: "Não há relação direta.", isCorrect: false },
+                            { text: "Aumento do risco de Carcinoma Hepatocelular.", rationale: "O Sleeve não altera o risco hepático de forma primária.", isCorrect: false },
+                            { text: "Aumento do risco de Adenocarcinoma de Esôfago, devido à potencialização ou indução de DRGE e Esôfago de Barrett pelo Sleeve.", rationale: "O Sleeve pode piorar a DRGE, o que aumenta o risco de Esôfago de Barrett e, consequentemente, Adenocarcinoma Esofágico. O BGYR seria a melhor opção neste caso.", isCorrect: true },
+                            { text: "Aumento do risco de Câncer Colorretal.", rationale: "A obesidade aumenta o risco, mas o Sleeve não o potencializa como faz com a DRGE.", isCorrect: false },
+                            { text: "Não há risco oncológico aumentado.", rationale: "A piora da DRGE é um risco real.", isCorrect: false }
+                        ],
+                        explanation: "O Sleeve, ao criar um tubo de alta pressão, pode induzir ou piorar a DRGE. Em pacientes com histórico, isso eleva o risco de Esôfago de Barrett e Adenocarcinoma de Esôfago, justificando a preferência pelo BGYR (antirreflexo) nestes casos."
+                    },
+                    {
+                        id: 63, type: "FIXAÇÃO", competence: "Rastreio e Vigilância", difficulty: "Fácil", anchor: "Ref: Tópico 8",
+                        question: "Em pacientes pós-cirurgia bariátrica, qual exame é obrigatório no pré-operatório para rastrear condições como Esôfago de Barrett, úlceras ou a presença de *H. pylori*?",
+                        answerOptions: [
+                            { text: "Colonoscopia.", rationale: "Rastreio de câncer colorretal.", isCorrect: false },
+                            { text: "Ultrassonografia Abdominal.", rationale: "Rastreio de colelitíase e esteatose.", isCorrect: false },
+                            { text: "Endoscopia Digestiva Alta (EDA).", rationale: "EDA é obrigatória para rastrear e tratar úlceras, esofagites e *H. pylori* antes da cirurgia.", isCorrect: true },
+                            { text: "Tomografia Computadorizada.", rationale: "Não é o padrão de rastreio de rotina.", isCorrect: false },
+                            { text: "Ecocardiograma.", rationale: "Avaliação cardiológica.", isCorrect: false }
+                        ],
+                        explanation: "A Endoscopia Digestiva Alta (EDA) é mandatória para a avaliação pré-operatória do trato gastrointestinal superior, permitindo o tratamento de *H. pylori* (que aumenta o risco de úlcera marginal) e a exclusão de lesões malignas ou pré-malignas."
+                    },
+                    {
+                        id: 64, type: "RESIDÊNCIA", competence: "Colestase e Exclusão (Difícil)", difficulty: "Difícil", anchor: "Ref: Tópico 8",
+                        question: "No Bypass Gástrico, se a colestase for causada por uma neoplasia no duodeno ou pâncreas (estômago/duodeno excluso), qual é a abordagem terapêutica de escolha para drenagem biliar?",
+                        answerOptions: [
+                            { text: "Derivação Biliodigestiva Cirúrgica (Hepaticojejunostomia).", rationale: "Opção cirúrgica, mas menos invasiva é preferível.", isCorrect: false },
+                            { text: "CPRE por via percutânea.", rationale: "PTC é usada, mas não é a primeira linha em acessíveis.", isCorrect: false },
+                            { text: "CPRE via endoscopia de duplo balão (ou única) ou Ultrassonografia Endoscópica (USE) com drenagem (coledocoduodenostomia ou gastrojejunostomia).", rationale: "O acesso endoscópico avançado (enteroscopia) é a primeira linha para diagnóstico e drenagem na anatomia alterada, sendo a cirurgia reservada para casos não resolvidos.", isCorrect: true },
+                            { text: "Implante de stent na anastomose gastrojejunal.", rationale: "Não drena a via biliar.", isCorrect: false },
+                            { text: "Apenas tratamento quimioterápico.", rationale: "A desobstrução da via biliar é uma prioridade.", isCorrect: false }
+                        ],
+                        explanation: "Em pacientes pós-BGYR com colestase devido a obstrução distal (duodeno/pâncreas), a drenagem biliar é tecnicamente desafiadora. A Ultrassonografia Endoscópica (USE) seguida de drenagem biliar guiada (ex: anastomose biliodigestiva guiada por USE) ou a CPRE assistida por enteroscopia de duplo balão são as abordagens de primeira linha."
+                    },
+                ]
+            }
+        ];
+
+        // 2. FUNÇÕES DE RENDERIZAÇÃO
+        function createToc() {
+            const menu = document.getElementById('toc-menu');
+            studyData.forEach(topic => {
+                const link = document.createElement('a');
+                link.href = `#${topic.anchor}`;
+                link.className = "p-2 bg-white text-blue-700 hover:bg-blue-100 rounded-lg transition duration-200 border border-blue-200 block text-center shadow-sm";
+                link.textContent = topic.title.replace(/Tópico \d+ - /, ''); // Remove "Tópico X -" para simplificar o menu
+                menu.appendChild(link);
+            });
+        }
+
+        function createContent() {
+            const contentArea = document.getElementById('content-area');
+            let questionCounter = 1;
+
+            studyData.forEach(topic => {
+                // Título do Tópico
+                const h2 = document.createElement('h2');
+                h2.id = topic.anchor;
+                h2.className = "text-2xl md:text-3xl font-bold text-gray-800 mt-12 mb-6 border-b-4 border-blue-500 pb-2";
+                h2.textContent = topic.title;
+                contentArea.appendChild(h2);
+
+                // Geração das Questões
+                topic.questions.forEach((q, index) => {
+                    // Inicializa o estado da questão
+                    answerStates[q.id] = { answered: false, correctIndex: q.answerOptions.findIndex(a => a.isCorrect) };
+
+                    const card = document.createElement('div');
+                    card.id = `q-${q.id}-card`;
+                    card.className = "p-6 mb-8 border border-gray-200 rounded-xl bg-white shadow-lg question-card";
+
+                    // Metadados
+                    const metadata = `
+                        <div class="flex flex-wrap gap-2 text-xs font-semibold text-gray-500 mb-4">
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">${q.type}</span>
+                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full">Dificuldade: ${q.difficulty}</span>
+                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full">Competência: ${q.competence}</span>
+                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full">${q.anchor}</span>
+                        </div>`;
+
+                    // Pergunta
+                    const questionHtml = `
+                        <p class="text-lg font-semibold text-gray-900 mb-4">
+                            <span class="text-blue-700 mr-2">${questionCounter}.</span> ${q.question}
+                        </p>`;
+
+                    // Alternativas
+                    let alternativesHtml = '<div class="space-y-3" id="alternatives-container-' + q.id + '">';
+                    q.answerOptions.forEach((alt, altIndex) => {
+                        alternativesHtml += `
+                            <button
+                                id="alt-${q.id}-${altIndex}"
+                                data-question-id="${q.id}"
+                                data-index="${altIndex}"
+                                onclick="handleAnswer(${q.id}, ${altIndex})"
+                                class="alt-button w-full text-left p-3 rounded-lg shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition duration-150 ease-in-out"
+                            >
+                                <span class="font-bold mr-2">${ALPHABET[altIndex]}.</span> ${alt.text}
+                            </button>`;
+                    });
+                    alternativesHtml += '</div>';
+
+                    // Feedback (inicialmente oculto)
+                    const feedbackHtml = `
+                        <div id="feedback-${q.id}" class="mt-6 p-4 bg-gray-50 border-t-2 border-blue-300 rounded-b-xl hidden">
+                            <p class="text-base font-bold text-gray-800 mb-2">Explicação Geral:</p>
+                            <p class="text-sm text-gray-700 mb-4">${q.explanation}</p>
+                            
+                            <p class="text-base font-bold text-gray-800 mb-2">Análise por Alternativa:</p>
+                            <div class="space-y-2 text-sm text-gray-600">
+                                ${q.answerOptions.map((alt, altIndex) => `
+                                    <div class="p-2 rounded-lg ${alt.isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}">
+                                        <span class="font-bold mr-1 ${alt.isCorrect ? 'text-green-700' : 'text-red-700'}">${ALPHABET[altIndex]}.</span>
+                                        ${alt.rationale}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>`;
+                    
+                    card.innerHTML = metadata + questionHtml + alternativesHtml + feedbackHtml;
+                    contentArea.appendChild(card);
+                    questionCounter++;
+                });
+
+                // Geração do Resumo High-Yield
+                const summaryBox = document.createElement('div');
+                summaryBox.className = "mt-10 p-6 summary-box bg-white rounded-lg shadow-xl mb-12";
+                summaryBox.innerHTML = `
+                    <h3 class="text-xl font-extrabold text-blue-700 mb-4">Resumo High-Yield do Tópico ${topic.title.split(' - ')[0]}</h3>
+                    <ul class="list-disc ml-6 space-y-2 text-gray-700">
+                        ${topic.summary.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                `;
+                contentArea.appendChild(summaryBox);
+
+                // Geração das Tabelas-Síntese
+                const tablesBox = document.createElement('div');
+                tablesBox.className = "p-6 bg-white rounded-lg shadow-lg mb-12 border border-gray-100";
+                tablesBox.innerHTML = `<h3 class="text-xl font-extrabold text-blue-700 mb-4">Tabelas-Síntese Detalhadas</h3>` + topic.tables.map(table => `
+                    <div class="mb-6">
+                        <p class="text-sm font-semibold text-gray-700 mb-2 italic">${table.caption}</p>
+                        ${table.html}
+                    </div>
+                `).join('');
+                contentArea.appendChild(tablesBox);
+
+                // Separador
+                const hr = document.createElement('hr');
+                hr.className = "my-12 border-2 border-gray-100 rounded-full";
+                contentArea.appendChild(hr);
+            });
+        }
+
+        // 3. FUNÇÃO DE INTERATIVIDADE
+        function handleAnswer(questionId, selectedIndex) {
+            const state = answerStates[questionId];
+            if (state.answered) return;
+
+            state.answered = true;
+            const correctIndex = state.correctIndex;
+
+            // Desabilita todos os botões e aplica classes de feedback
+            const alternativesContainer = document.getElementById(`alternatives-container-${questionId}`);
+            const buttons = alternativesContainer.querySelectorAll('button');
+
+            buttons.forEach((button, index) => {
+                button.disabled = true; // Trava a resposta
+
+                if (index === selectedIndex) {
+                    // Alternativa selecionada pelo usuário
+                    if (index === correctIndex) {
+                        button.classList.add('correct-answer');
+                    } else {
+                        button.classList.add('incorrect-selected');
+                    }
+                } else if (index === correctIndex) {
+                    // Alternativa correta (não selecionada)
+                    button.classList.add('correct-unselected');
+                } else {
+                    // Alternativa incorreta (não selecionada)
+                    button.classList.remove('alt-button');
+                    button.classList.add('border', 'border-gray-300', 'text-gray-400');
+                }
+            });
+
+            // Revela o feedback
+            const feedbackBlock = document.getElementById(`feedback-${questionId}`);
+            feedbackBlock.classList.remove('hidden');
+
+            // Scroll para a resposta
+            document.getElementById(`q-${questionId}-card`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Inicialização da Aplicação
+        window.onload = function() {
+            createToc();
+            createContent();
+        };
+    </script>
+</body>
+</html>
